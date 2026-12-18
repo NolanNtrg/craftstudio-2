@@ -24,7 +24,15 @@ step="https://github.com/NolanNtrg/craftstudio-2/releases/download/sparkle-test-
 "$cli" --probe --user-agent-name CraftStudio "$app"
 ```
 
-La sonde renvoie 0 si une mise à jour existe et 4 si la version est à jour. Elle ne fournit ni version ni date. Lire les champs `sparkle:shortVersionString` et `pubDate` du flux, qui contient une seule publication par architecture. Les options `--probe` et `--check-immediately` sont incompatibles. Le code 1 signale une erreur générale, 3 une interaction requise et 8 un refus de remplacement. Après chaque mise à jour, vérifier la version dans le Finder, quitter et rouvrir depuis le Dock. Noter la version de macOS, les permissions et toute alerte dans la #17.
+La sonde renvoie 0 si une mise à jour existe et 4 si la version est à jour. Le CLI de cette préversion initiale ne fournit ni version ni date. Les options `--probe` et `--check-immediately` sont incompatibles. Le code 1 signale une erreur générale, 3 une interaction requise et 8 un refus de remplacement. Après chaque mise à jour, vérifier la version dans le Finder, quitter et rouvrir depuis le Dock. Noter la version de macOS, les permissions et toute alerte dans la #17.
+
+## Détection intégrée depuis la #18
+
+Chaque création de fenêtre dans un paquet équipé de Sparkle déclenche une sonde asynchrone. Les vérifications simultanées partagent le même résultat. En développement et dans les paquets locaux sans Sparkle, la détection reste désactivée.
+
+La compilation applique `scripts/sparkle-probe.patch` au CLI 2.11.0. Sparkle filtre les contraintes macOS et les canaux. Le délégué sélectionne la plus récente version stable au format `X.Y.Z` pour laquelle le nom de l’archive correspond à `CraftStudio-X.Y.Z-ARCH.zip` et à l’architecture du flux. La sonde écrit la version et la date de cette entrée sur sa sortie standard en JSON. Le processus principal convertit la date en ISO 8601. Aucune seconde lecture du flux n’est nécessaire.
+
+Le rendu peut appeler `window.updates?.subscribe(listener)` pour recevoir l’état initial puis ses changements. La fonction renvoyée annule l’abonnement. `window.updates?.check()` permet de réessayer après une erreur, notamment si la sonde dépasse 15 secondes.
 
 ## Publier une version stable
 

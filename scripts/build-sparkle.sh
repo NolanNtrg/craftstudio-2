@@ -9,5 +9,9 @@ fi
 cd src
 test "$(git rev-parse HEAD)" = "$revision"
 sed -i '' 's/org.sparkle-project.sparkle-cli/com.craftstudio.sparkle-cli/' Configurations/ConfigSparkleTool.xcconfig
+patch=../../../scripts/sparkle-probe.patch
+if ! git apply --reverse --check "$patch" 2>/dev/null; then
+  git apply "$patch"
+fi
 xcodebuild -project Sparkle.xcodeproj -scheme sparkle-cli -configuration Release \
   -derivedDataPath ../build CODE_SIGN_IDENTITY=- build

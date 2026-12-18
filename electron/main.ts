@@ -1,7 +1,9 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { createUpdates, probe, sparklePath } from './updates.js'
 
-function createWindow() {
+function createWindow(updates: ReturnType<typeof createUpdates>) {
   const window = new BrowserWindow({
     show: false,
     width: 1000,
@@ -9,7 +11,12 @@ function createWindow() {
     height: 725,
     minHeight: 725,
     titleBarStyle: 'hiddenInset',
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: {
+      preload: join(app.getAppPath(), 'dist-electron/preload.cjs'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+    },
   })
 
   window.once('ready-to-show', () => window.show())
@@ -20,6 +27,7 @@ function createWindow() {
     return { action: 'deny' }
   })
 
+  void updates.check()
   const devUrl = !app.isPackaged && process.env.VITE_DEV_SERVER_URL
   if (devUrl) void window.loadURL(devUrl)
   else void window.loadFile(join(app.getAppPath(), 'dist/index.html'))
@@ -27,9 +35,21 @@ function createWindow() {
 
 app.whenReady().then(() => {
   if (!app.isPackaged) app.dock?.setIcon(join(app.getAppPath(), 'assets/icon.png'))
-  createWindow()
+  const bundle = join(process.resourcesPath, '../..')
+  const enabled = app.isPackaged && process.platform === 'darwin' && existsSync(sparklePath(bundle))
+  const updates = createUpdates(
+    app.getVersion(),
+    enabled ? () => probe(bundle) : undefined,
+    (state) => {
+      for (const window of BrowserWindow.getAllWindows())
+        window.webContents.send('updates:state', state)
+    },
+  )
+  ipcMain.on('updates:read', (event) => event.reply('updates:state', updates.read()))
+  ipcMain.handle('updates:check', () => updates.check())
+  createWindow(updates)
   app.on('activate', () => {
-    if (!BrowserWindow.getAllWindows().length) createWindow()
+    if (!BrowserWindow.getAllWindows().length) createWindow(updates)
   })
 })
 

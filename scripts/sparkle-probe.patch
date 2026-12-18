@@ -1,0 +1,41 @@
+diff --git a/sparkle-cli/SPUCommandLineDriver.m b/sparkle-cli/SPUCommandLineDriver.m
+index 940f5bb..340e4d3 100644
+--- a/sparkle-cli/SPUCommandLineDriver.m
++++ b/sparkle-cli/SPUCommandLineDriver.m
+@@ -204,10 +204,36 @@ - (nullable NSString *)feedURLStringForUpdater:(SPUUpdater *)__unused updater
+     return _customFeedURL;
+ }
+
++// Sparkle already filters channels and macOS requirements. Keep the same
++// selection rules for discovery and installation, even on a mixed feed.
++- (SUAppcastItem *)bestValidUpdateInAppcast:(SUAppcast *)appcast forUpdater:(SPUUpdater *)updater
++{
++    NSString *feed = [updater.hostBundle objectForInfoDictionaryKey:@"SUFeedURL"];
++    NSString *arch = [feed hasSuffix:@"-arm64.xml"] ? @"arm64" : @"x64";
++    SUAppcastItem *best = nil;
++    for (SUAppcastItem *item in appcast.items) {
++        NSString *version = item.versionString;
++        if ([version rangeOfString:@"^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$" options:NSRegularExpressionSearch].location == NSNotFound) continue;
++        NSString *name = [NSString stringWithFormat:@"CraftStudio-%@-%@.zip", version, arch];
++        if (![item.fileURL.lastPathComponent isEqualToString:name]) continue;
++        if (best == nil || [version compare:best.versionString options:NSNumericSearch] == NSOrderedDescending) best = item;
++    }
++    return best ?: [SUAppcastItem emptyAppcastItem];
++}
++
++- (void)updater:(SPUUpdater *)__unused updater didFinishLoadingAppcast:(SUAppcast *)appcast
++{
++    if (appcast.items.count == 0) exit(EXIT_FAILURE);
++}
++
+ // In case we find an update during probing
+ - (void)updater:(SPUUpdater *)__unused updater didFindValidUpdate:(SUAppcastItem *)item
+ {
+     if (_probingForUpdates) {
++        if (item.date == nil) exit(EXIT_FAILURE);
++        NSDictionary *metadata = @{@"version": item.versionString, @"publishedAt": @(item.date.timeIntervalSince1970)};
++        NSData *json = [NSJSONSerialization dataWithJSONObject:metadata options:0 error:NULL];
++        [[NSFileHandle fileHandleWithStandardOutput] writeData:json];
+         if (_verbose) {
+             if (item.majorUpgrade) {
+                 fprintf(stderr, "Major upgrade available.\n");
