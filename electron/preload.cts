@@ -10,6 +10,7 @@ const updates: UpdateAPI = {
       ipcRenderer.off('updates:state', receive)
     }
   },
+  install: () => ipcRenderer.invoke('updates:install'),
   check: () => ipcRenderer.invoke('updates:check'),
 }
 contextBridge.exposeInMainWorld('updates', updates)

@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { createUpdates, probe, sparklePath } from './updates.js'
+import { createUpdates, installUpdate, probe, sparklePath } from './updates.js'
 
 function createWindow(updates: ReturnType<typeof createUpdates>) {
   const window = new BrowserWindow({
@@ -44,8 +44,10 @@ app.whenReady().then(() => {
       for (const window of BrowserWindow.getAllWindows())
         window.webContents.send('updates:state', state)
     },
+    enabled ? () => installUpdate(bundle) : undefined,
   )
   ipcMain.on('updates:read', (event) => event.reply('updates:state', updates.read()))
+  ipcMain.handle('updates:install', () => updates.install())
   ipcMain.handle('updates:check', () => updates.check())
   createWindow(updates)
   app.on('activate', () => {

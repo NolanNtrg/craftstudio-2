@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import type { UpdateState } from './update-api.js'
@@ -33,10 +33,26 @@ export async function probe(bundle: string) {
   }
 }
 
+export function installUpdate(bundle: string) {
+  return new Promise<void>((resolve, reject) => {
+    const child = spawn(
+      sparklePath(bundle),
+      ['--check-immediately', '--user-agent-name', 'CraftStudio', bundle],
+      {
+        detached: true,
+        stdio: 'ignore',
+      },
+    )
+    child.once('error', reject)
+    child.once('exit', (code) => (code === 0 ? resolve() : reject(new Error(`Sparkle ${code}`))))
+  })
+}
+
 export function createUpdates(
   installedVersion: string,
   detect: (() => ReturnType<typeof probe>) | undefined,
   notify: (state: UpdateState) => void,
+  install?: () => Promise<void>,
 ) {
   let state: UpdateState = { installedVersion, status: detect ? 'checking' : 'disabled' }
   let pending: Promise<void> | undefined
@@ -45,7 +61,7 @@ export function createUpdates(
     notify(state)
   }
   function check() {
-    if (!detect) return Promise.resolve()
+    if (!detect || state.status === 'installing') return Promise.resolve()
     if (pending) return pending
     publish({ installedVersion, status: 'checking' })
     pending = detect()
@@ -62,5 +78,15 @@ export function createUpdates(
       })
     return pending
   }
-  return { read: () => state, check }
+  async function startInstall() {
+    if (!install || (state.status !== 'available' && state.status !== 'failed')) return
+    const release = state
+    publish({ ...release, status: 'installing' })
+    try {
+      await install()
+    } catch {
+      publish({ ...release, status: 'failed' })
+    }
+  }
+  return { read: () => state, check, install: startInstall }
 }

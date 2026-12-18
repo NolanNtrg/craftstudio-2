@@ -50,3 +50,23 @@ it('ne lance aucune vérification hors distribution', async () => {
   expect(updates.read()).toEqual({ installedVersion: '1.9.0', status: 'disabled' })
   expect(notify).not.toHaveBeenCalled()
 })
+
+it('lance une seule installation après détection et autorise un nouvel essai après échec', async () => {
+  const install = vi.fn(async () => {}).mockRejectedValueOnce(new Error('Sparkle 8'))
+  const updates = createUpdates(
+    '1.9.0',
+    async () => ({ version: '1.10.0', publishedAt }),
+    vi.fn(),
+    install,
+  )
+  await updates.install()
+  expect(install).not.toHaveBeenCalled()
+  await updates.check()
+  const first = updates.install()
+  expect(updates.read().status).toBe('installing')
+  await Promise.all([first, updates.install(), updates.check()])
+  expect(install).toHaveBeenCalledOnce()
+  expect(updates.read().status).toBe('failed')
+  await updates.install()
+  expect(install).toHaveBeenCalledTimes(2)
+})

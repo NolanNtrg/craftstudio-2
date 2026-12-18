@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import UpdateButton from './UpdateButton'
 import ImageImport from './ImageImport'
 import scissors from '../assets/icon.svg'
 import './App.css'
@@ -89,6 +90,7 @@ function App() {
             </button>
           ))}
         </nav>
+        {sidebarOpen && <UpdateButton />}
       </aside>
       <header>
         <button
