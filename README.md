@@ -1,8 +1,22 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# craftstudio-2
+# Craft Studio
 
-Created in [T3 Code](https://t3.codes).
+Craft Studio est une application de création artistique conçue exclusivement pour macOS. Son interface doit reprendre les conventions visuelles et les interactions familières du Mac, des barres d’outils aux raccourcis clavier.
+
+## Fonctionnalités prévues
+
+- **Vectorisation** — convertir des images PNG et JPEG en images vectorielles.
+- **Audio** — télécharger la piste audio d’une vidéo à partir d’un lien YouTube.
+- **Retouche simple** — dessiner et gommer directement sur des images PNG et JPEG.
+
+La prise en charge de l’impression viendra dans un second temps.
+
+## Ouverture et navigation prévues
+
+Au premier lancement, Craft Studio ouvrira directement **Vectoriser** avec sa zone d’import, sans écran d’accueil. Aux lancements suivants, l’application retrouvera le dernier outil utilisé. La barre latérale rétractable à gauche permettra de changer d’outil et le volet de droite affichera l’espace de travail.
+
+Déposer un PNG ou un JPEG sur l’icône du Dock ouvrira l’image dans le dernier outil utilisé s’il accepte ce format. Sinon, elle s’ouvrira dans **Vectoriser**.
 
 ## Développement sur macOS
 
