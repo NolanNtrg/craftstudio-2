@@ -1,0 +1,138 @@
+import { useEffect, useRef, useState } from 'react'
+import './ImageImport.css'
+
+async function isSupported(file: File) {
+  const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer())
+  const png = [137, 80, 78, 71, 13, 10, 26, 10]
+  const jpeg = [255, 216, 255]
+  return [png, jpeg].some((signature) => signature.every((byte, i) => bytes[i] === byte))
+}
+
+export default function ImageImport() {
+  const picker = useRef<HTMLInputElement>(null)
+  const request = useRef(0)
+  const [preview, setPreview] = useState<{ name: string; url: string }>()
+  const [error, setError] = useState('')
+  const [dragging, setDragging] = useState(false)
+
+  useEffect(
+    () => () => {
+      request.current++
+    },
+    [],
+  )
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview.url)
+    },
+    [preview],
+  )
+
+  async function importFiles(files: FileList) {
+    const id = ++request.current
+    setError('')
+    if (files.length !== 1) {
+      setError('Déposez une seule image locale à la fois.')
+      return
+    }
+
+    const file = files[0]
+    let url: string | undefined
+    try {
+      if (!(await isSupported(file))) {
+        if (id === request.current)
+          setError('Format incompatible. Choisissez une image JPG, JPEG ou PNG.')
+        return
+      }
+      if (id !== request.current) return
+      url = URL.createObjectURL(file)
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      if (id === request.current) {
+        setPreview({ name: file.name, url })
+        url = undefined
+      }
+    } catch {
+      if (id === request.current)
+        setError('Impossible de lire cette image. Essayez un autre fichier.')
+    } finally {
+      if (url) URL.revokeObjectURL(url)
+    }
+  }
+
+  return (
+    <section
+      aria-label="Importer une image"
+      className="image-import"
+      data-dragging={dragging}
+      onDragOver={(event) => {
+        event.preventDefault()
+        event.dataTransfer.dropEffect = 'copy'
+        setDragging(true)
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
+      }}
+      onDrop={(event) => {
+        event.preventDefault()
+        setDragging(false)
+        void importFiles(event.dataTransfer.files)
+      }}
+    >
+      {preview ? (
+        <figure>
+          <img src={preview.url} alt={preview.name} draggable={false} />
+          <figcaption title={preview.name}>{preview.name}</figcaption>
+        </figure>
+      ) : (
+        <div>
+          <svg
+            aria-hidden="true"
+            width="56"
+            height="56"
+            viewBox="0 0 48 48"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          >
+            <rect x="11" y="6" width="33" height="29" rx="5" />
+            <circle cx="21" cy="15" r="3" />
+            <path d="M12 30l8-7 5 4 9-10 10 10M4 14v23a5 5 0 0 0 5 5h27" />
+          </svg>
+          <h2>Glissez votre image ici</h2>
+          <p>JPG, JPEG et PNG</p>
+        </div>
+      )}
+      <input
+        hidden
+        ref={picker}
+        type="file"
+        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+        onChange={(event) => {
+          const input = event.currentTarget
+          if (input.files?.length) void importFiles(input.files)
+          input.value = ''
+        }}
+      />
+      <button type="button" onClick={() => picker.current?.click()}>
+        <svg
+          aria-hidden="true"
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        >
+          <path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z M3 11h18" />
+        </svg>
+        {preview ? 'Remplacer l’image' : 'Rechercher dans Finder'}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </section>
+  )
+}
