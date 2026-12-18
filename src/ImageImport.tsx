@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import VectorPreview from './VectorPreview'
 import './ImageImport.css'
 
 async function isSupported(file: File) {
@@ -11,7 +12,7 @@ async function isSupported(file: File) {
 export default function ImageImport() {
   const picker = useRef<HTMLInputElement>(null)
   const request = useRef(0)
-  const [preview, setPreview] = useState<{ name: string; url: string }>()
+  const [preview, setPreview] = useState<{ file: File; url: string }>()
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
 
@@ -50,7 +51,7 @@ export default function ImageImport() {
       image.src = url
       await image.decode()
       if (id === request.current) {
-        setPreview({ name: file.name, url })
+        setPreview({ file, url })
         url = undefined
       }
     } catch {
@@ -81,10 +82,12 @@ export default function ImageImport() {
       }}
     >
       {preview ? (
-        <figure>
-          <img src={preview.url} alt={preview.name} draggable={false} />
-          <figcaption title={preview.name}>{preview.name}</figcaption>
-        </figure>
+        <VectorPreview
+          key={preview.url}
+          source={preview.file}
+          url={preview.url}
+          onReplace={() => picker.current?.click()}
+        />
       ) : (
         <div>
           <svg
@@ -117,21 +120,23 @@ export default function ImageImport() {
           input.value = ''
         }}
       />
-      <button type="button" onClick={() => picker.current?.click()}>
-        <svg
-          aria-hidden="true"
-          width="19"
-          height="19"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        >
-          <path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z M3 11h18" />
-        </svg>
-        {preview ? 'Remplacer l’image' : 'Rechercher dans Finder'}
-      </button>
+      {!preview && (
+        <button type="button" onClick={() => picker.current?.click()}>
+          <svg
+            aria-hidden="true"
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          >
+            <path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z M3 11h18" />
+          </svg>
+          Rechercher dans Finder
+        </button>
+      )}
       {error && <p role="alert">{error}</p>}
     </section>
   )

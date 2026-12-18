@@ -1,3 +1,4 @@
+import { saveSvg } from './saveSvg.js'
 import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
 
@@ -9,7 +10,17 @@ function createWindow() {
     height: 725,
     minHeight: 725,
     titleBarStyle: 'hiddenInset',
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: {
+      preload: join(import.meta.dirname, 'preload.cjs'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+    },
+  })
+
+  window.webContents.ipc.handle('save-svg', (event, name, sourcePath, svg) => {
+    if (event.senderFrame !== window.webContents.mainFrame) throw new Error('Cadre invalide.')
+    return saveSvg(window, name, sourcePath, svg)
   })
 
   window.once('ready-to-show', () => window.show())
