@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ImageImport from './ImageImport'
 import scissors from '../assets/icon.svg'
 import './App.css'
 
@@ -115,7 +116,11 @@ function App() {
       <main>
         <h1>{selected.name}</h1>
         <p>{selected.description}</p>
-        <p>Cette fonctionnalité sera bientôt disponible.</p>
+        {selected.id === 'vectorize' ? (
+          <ImageImport />
+        ) : (
+          <p>Cette fonctionnalité sera bientôt disponible.</p>
+        )}
       </main>
     </div>
   )
