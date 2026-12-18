@@ -3,8 +3,11 @@ import { join } from 'node:path'
 
 function createWindow() {
   const window = new BrowserWindow({
-    width: 1100,
-    height: 780,
+    width: 1000,
+    minWidth: 1000,
+    height: 725,
+    minHeight: 725,
+    titleBarStyle: 'hiddenInset',
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   })
 

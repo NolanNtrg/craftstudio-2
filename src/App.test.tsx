@@ -1,12 +1,19 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import App from './App'
 
-test('increments the counter when the button is clicked', () => {
+test('ouvre Vectoriser au premier lancement', () => {
   render(<App />)
-  const button = screen.getByRole('button', { name: 'Count is 0' })
 
-  fireEvent.click(button)
-
-  expect(button.textContent).toBe('Count is 1')
+  const menu = within(screen.getByRole('navigation', { name: 'Outils' }))
+  expect(menu.getAllByRole('button').map((button) => button.textContent)).toEqual([
+    'Vectoriser',
+    'Gommer',
+    'Convertir Audio',
+    'Imprimer',
+  ])
+  expect(menu.getByRole('button', { current: 'page' }).textContent).toBe('Vectoriser')
+  const workspace = within(screen.getByRole('main'))
+  expect(workspace.getByRole('heading', { level: 1 }).textContent).toBe('Vectoriser')
+  expect(workspace.getByText('Transformez vos images en tracés vectoriels')).toBeTruthy()
 })
