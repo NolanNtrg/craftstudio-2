@@ -1,8 +1,8 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Craft Studio
+# CraftStudio
 
-Craft Studio est une application de création artistique conçue exclusivement pour macOS. Son interface doit reprendre les conventions visuelles et les interactions familières du Mac, des barres d’outils aux raccourcis clavier.
+CraftStudio est une application de création artistique conçue exclusivement pour macOS. Son interface doit reprendre les conventions visuelles et les interactions familières du Mac, des barres d’outils aux raccourcis clavier.
 
 ## Fonctionnalités prévues
 
@@ -14,7 +14,7 @@ La prise en charge de l’impression viendra dans un second temps.
 
 ## Ouverture et navigation prévues
 
-Au premier lancement, Craft Studio ouvrira directement **Vectoriser** avec sa zone d’import, sans écran d’accueil. Aux lancements suivants, l’application retrouvera le dernier outil utilisé. La barre latérale rétractable à gauche permettra de changer d’outil et le volet de droite affichera l’espace de travail.
+Au premier lancement, CraftStudio ouvrira directement **Vectoriser** avec sa zone d’import, sans écran d’accueil. Aux lancements suivants, l’application retrouvera le dernier outil utilisé. La barre latérale rétractable à gauche permettra de changer d’outil et le volet de droite affichera l’espace de travail.
 
 Déposer un PNG ou un JPEG sur l’icône du Dock ouvrira l’image dans le dernier outil utilisé s’il accepte ce format. Sinon, elle s’ouvrira dans **Vectoriser**.
 
@@ -36,8 +36,8 @@ Placez les fichiers `*.test.ts` ou `*.test.tsx` à côté du code testé. Vitest
 
 ## Application locale
 
-Exécutez `pnpm run mac` pour créer CraftStudio 2.app dans `release/` pour l’architecture du Mac utilisé.
-La distribution publique nécessite une signature Developer ID et une notarisation Apple.
+Exécutez `pnpm run mac` pour créer CraftStudio.app dans `release/` pour l’architecture du Mac utilisé.
+Pour les paquets de distribution, consulter le [guide des mises à jour macOS](docs/updates.md). Sans signature Developer ID ni notarisation Apple, macOS peut bloquer le lancement.
 
 ## Intégration continue
 

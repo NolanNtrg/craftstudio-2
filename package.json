@@ -1,5 +1,5 @@
 {
-  "name": "craftstudio-2",
+  "name": "craftstudio",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -11,12 +11,15 @@
     "preview": "vite preview",
     "dev:web": "vite",
     "build:electron": "tsc --ignoreConfig --module nodenext --target es2023 --types node --skipLibCheck --strict --outDir dist-electron electron/main.ts",
-    "mac": "pnpm run build && electron-packager . \"CraftStudio 2\" --platform=darwin --icon=assets/icon.icns --out=release --overwrite --asar --ignore=\"^/(?!dist/|dist$|dist-electron/|dist-electron$|package.json$)\" --no-prune",
+    "mac": "pnpm run build && electron-packager . \"CraftStudio\" --platform=darwin --icon=assets/icon.icns --out=release --overwrite --asar --ignore=\"^/(?!dist/|dist$|dist-electron/|dist-electron$|package.json$)\" --no-prune",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt --write",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "sparkle:build": "bash scripts/build-sparkle.sh",
+    "mac:release": "pnpm run build && pnpm run sparkle:build && node scripts/update-package.mjs",
+    "mac:check-updates": "pnpm run build && pnpm run sparkle:build && node scripts/check-update.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -39,6 +42,6 @@
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
   },
-  "productName": "CraftStudio 2",
+  "productName": "CraftStudio",
   "main": "dist-electron/main.js"
 }

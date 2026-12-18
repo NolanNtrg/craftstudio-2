@@ -60,7 +60,7 @@ function App() {
       <aside id="sidebar" hidden={!sidebarOpen}>
         <div className="brand">
           <img src={scissors} width="48" height="48" alt="" />
-          Craft Studio
+          CraftStudio
         </div>
         <nav aria-label="Outils">
           {tools.map((tool) => (
@@ -111,7 +111,7 @@ function App() {
             <path d="M9 4v16" />
           </svg>
         </button>
-        Craft Studio
+        CraftStudio
       </header>
       <main>
         <h1>{selected.name}</h1>
