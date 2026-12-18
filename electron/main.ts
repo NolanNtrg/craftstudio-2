@@ -3,6 +3,7 @@ import { join } from 'node:path'
 
 function createWindow() {
   const window = new BrowserWindow({
+    show: false,
     width: 1000,
     minWidth: 1000,
     height: 725,
@@ -10,6 +11,8 @@ function createWindow() {
     titleBarStyle: 'hiddenInset',
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   })
+
+  window.once('ready-to-show', () => window.show())
 
   window.webContents.on('will-navigate', (event) => event.preventDefault())
   window.webContents.setWindowOpenHandler(({ url }) => {
