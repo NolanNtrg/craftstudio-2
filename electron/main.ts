@@ -23,6 +23,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (!app.isPackaged) app.dock?.setIcon(join(app.getAppPath(), 'assets/icon.png'))
   createWindow()
   app.on('activate', () => {
     if (!BrowserWindow.getAllWindows().length) createWindow()
