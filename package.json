@@ -10,7 +10,12 @@
     "preview": "vite preview",
     "dev:web": "vite",
     "build:electron": "tsc --ignoreConfig --module nodenext --target es2023 --types node --skipLibCheck --strict --outDir dist-electron electron/main.ts",
-    "mac": "npm run build && electron-packager . \"CraftStudio 2\" --platform=darwin --out=release --overwrite --asar --ignore=\"^/(?!dist/|dist$|dist-electron/|dist-electron$|package.json$)\" --no-prune"
+    "mac": "npm run build && electron-packager . \"CraftStudio 2\" --platform=darwin --out=release --overwrite --asar --ignore=\"^/(?!dist/|dist$|dist-electron/|dist-electron$|package.json$)\" --no-prune",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt --write",
+    "format:check": "oxfmt --check"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -18,14 +23,19 @@
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.8.1",
+    "jsdom": "^29.1.1",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.97.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
   },
   "productName": "CraftStudio 2",
   "main": "dist-electron/main.js"
