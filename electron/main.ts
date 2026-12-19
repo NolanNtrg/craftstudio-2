@@ -1,3 +1,4 @@
+import { registerAudio } from './audioIpc.js'
 import { saveSvg } from './saveSvg.js'
 import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
@@ -23,6 +24,7 @@ function createWindow() {
     return saveSvg(window, name, sourcePath, svg)
   })
 
+  registerAudio(window)
   window.once('ready-to-show', () => window.show())
 
   window.webContents.on('will-navigate', (event) => event.preventDefault())

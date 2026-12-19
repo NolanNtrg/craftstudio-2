@@ -11,12 +11,13 @@
     "preview": "vite preview",
     "dev:web": "vite",
     "build:electron": "tsc --ignoreConfig --module nodenext --target es2023 --types node --skipLibCheck --strict --outDir dist-electron electron/main.ts electron/preload.cts",
-    "mac": "pnpm run build && electron-packager . \"CraftStudio 2\" --platform=darwin --icon=assets/icon.icns --out=release --overwrite --asar --ignore=\"^/(?!dist/|dist$|dist-electron/|dist-electron$|package.json$)\" --no-prune",
+    "mac": "pnpm run audio:tools && pnpm run build && electron-packager . \"CraftStudio 2\" --platform=darwin --icon=assets/icon.icns --out=release --overwrite --asar --ignore=\"^/(?!dist/|dist$|dist-electron/|dist-electron$|package.json$)\" --no-prune --extra-resource=audio-bin",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt --write",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "audio:tools": "node scripts/audio-tools.mjs"
   },
   "dependencies": {
     "@image-tracer-ts/core": "^1.0.2",
