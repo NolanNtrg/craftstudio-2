@@ -11,3 +11,7 @@ Use the five default Matt Pocock triage labels. See `docs/agents/triage-labels.m
 ### Domain docs
 
 This project has a single domain context with a root `GLOSSARY.md` and decisions in `docs/adr/`. See `docs/agents/domain.md`.
+
+### Pull request descriptions
+
+Always use Matt Pocock’s `/pr` skill (`mattpocock-skills:pr`) when writing or updating a pull request description.
