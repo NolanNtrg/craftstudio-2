@@ -1,6 +1,6 @@
 # Domain docs
 
-CraftStudio 2 uses a single domain context. Before exploring the codebase, read
+CraftStudio uses a single domain context. Before exploring the codebase, read
 `GLOSSARY.md` at the repository root and any relevant architecture decision
 records (ADRs) in `docs/adr/`. If either is absent, proceed silently.
 The `domain-modeling` skill creates them as terms and decisions are resolved.

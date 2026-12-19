@@ -1,9 +1,11 @@
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { existsSync } from 'node:fs'
 import { registerAudio } from './audioIpc.js'
 import { saveSvg } from './saveSvg.js'
-import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
+import { createUpdates, installUpdate, probe, sparklePath } from './updates.js'
 
-function createWindow() {
+function createWindow(updates: ReturnType<typeof createUpdates>) {
   const window = new BrowserWindow({
     show: false,
     width: 1000,
@@ -33,6 +35,7 @@ function createWindow() {
     return { action: 'deny' }
   })
 
+  void updates.check()
   const devUrl = !app.isPackaged && process.env.VITE_DEV_SERVER_URL
   if (devUrl) void window.loadURL(devUrl)
   else void window.loadFile(join(app.getAppPath(), 'dist/index.html'))
@@ -40,9 +43,23 @@ function createWindow() {
 
 app.whenReady().then(() => {
   if (!app.isPackaged) app.dock?.setIcon(join(app.getAppPath(), 'assets/icon.png'))
-  createWindow()
+  const bundle = join(process.resourcesPath, '../..')
+  const enabled = app.isPackaged && process.platform === 'darwin' && existsSync(sparklePath(bundle))
+  const updates = createUpdates(
+    app.getVersion(),
+    enabled ? () => probe(bundle) : undefined,
+    (state) => {
+      for (const window of BrowserWindow.getAllWindows())
+        window.webContents.send('updates:state', state)
+    },
+    enabled ? () => installUpdate(bundle) : undefined,
+  )
+  ipcMain.on('updates:read', (event) => event.reply('updates:state', updates.read()))
+  ipcMain.handle('updates:install', () => updates.install())
+  ipcMain.handle('updates:check', () => updates.check())
+  createWindow(updates)
   app.on('activate', () => {
-    if (!BrowserWindow.getAllWindows().length) createWindow()
+    if (!BrowserWindow.getAllWindows().length) createWindow(updates)
   })
 })
 

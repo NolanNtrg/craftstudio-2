@@ -1,5 +1,6 @@
 import AudioDownload from './AudioDownload'
 import { useState } from 'react'
+import UpdateButton from './UpdateButton'
 import ImageImport from './ImageImport'
 import scissors from '../assets/icon.svg'
 import './App.css'
@@ -61,7 +62,7 @@ function App() {
       <aside id="sidebar" hidden={!sidebarOpen}>
         <div className="brand">
           <img src={scissors} width="48" height="48" alt="" />
-          Craft Studio
+          CraftStudio
         </div>
         <nav aria-label="Outils">
           {tools.map((tool) => (
@@ -90,6 +91,7 @@ function App() {
             </button>
           ))}
         </nav>
+        {sidebarOpen && <UpdateButton />}
       </aside>
       <header>
         <button
@@ -112,7 +114,7 @@ function App() {
             <path d="M9 4v16" />
           </svg>
         </button>
-        Craft Studio
+        CraftStudio
       </header>
       <main>
         <h1>{selected.name}</h1>

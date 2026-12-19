@@ -1,0 +1,79 @@
+aside:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.update-footer {
+  position: relative;
+  margin-top: auto;
+  padding: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #68686e;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.update-footer button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+}
+
+.update-footer button:hover,
+.update-footer button:focus-visible {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.update-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--sidebar);
+  border-radius: 50%;
+  background: #e83238;
+}
+
+.update-footer [role='tooltip'] {
+  position: absolute;
+  bottom: calc(100% - 8px);
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #303033;
+  color: white;
+  text-align: center;
+  line-height: 1.45;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 14%);
+}
+
+.update-footer strong {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .update-footer button[aria-busy='true'] svg {
+    animation: update-spin 1.2s linear infinite;
+  }
+}
+
+@keyframes update-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
