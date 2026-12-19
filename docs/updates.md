@@ -6,9 +6,21 @@ Le paquet de distribution contient [Sparkle CLI](https://sparkle-project.org/doc
 
 Exécuter `pnpm install --frozen-lockfile`, puis `pnpm run mac:check-updates` dans une session graphique. Le test utilise une clé Ed25519 éphémère, un identifiant distinct et un serveur temporaire sur la boucle locale. Il vérifie le refus d’une archive modifiée, installe deux versions successives et vérifie chaque changement de processus et de version. Les paquets locaux ne reproduisent pas la quarantaine d’un téléchargement par navigateur.
 
+## Tester le bouton de mise à jour
+
+La [deuxième préversion](https://github.com/NolanNtrg/craftstudio-2/releases/tag/sparkle-test-2) contient les versions 0.0.4 et 0.0.5 pour Apple Silicon. Ouvrir la 0.0.4 depuis Applications, puis vérifier que le point rouge apparaît en bas de la barre latérale. Survoler le bouton pour lire la version proposée et sa date. Cliquer pour installer la 0.0.5 et redémarrer. Le numéro doit changer et le point disparaître.
+
+Pour reconstruire les fichiers, utiliser les commandes ci-dessous sur le tag `sparkle-test-2`. Le résultat se trouve dans `release/preview2`. Le flux `step4-arm64.xml` sert au passage de la première préversion à la 0.0.4. Le flux par défaut de la 0.0.4 propose la 0.0.5.
+
+```bash
+pnpm run build
+pnpm run sparkle:build
+SPARKLE_TEST_KEY=/chemin/hors-du-depot/test.pem node scripts/preview-updates.mjs
+```
+
 ## Préversion publique de la #17
 
-La [préversion de test](https://github.com/NolanNtrg/craftstudio-2/releases/tag/sparkle-test-1) cible les Mac Apple Silicon sous macOS 13 ou ultérieur. Elle contient trois versions de la même interface et utilise une clé dédiée. Pour reconstruire ces fichiers avant publication, lancer `pnpm run build`, `pnpm run sparkle:build` puis `SPARKLE_TEST_KEY=/chemin/hors-du-depot/test.pem node scripts/preview-updates.mjs`. Le résultat se trouve dans `release/preview`.
+La [préversion de test](https://github.com/NolanNtrg/craftstudio-2/releases/tag/sparkle-test-1) cible les Mac Apple Silicon sous macOS 13 ou ultérieur. Elle contient trois versions de la même interface et utilise une clé dédiée. Pour reconstruire ces fichiers, revenir au tag `sparkle-test-1` et lancer `pnpm run build`, `pnpm run sparkle:build` puis `SPARKLE_TEST_KEY=/chemin/hors-du-depot/test.pem node scripts/preview-updates.mjs`. Le résultat se trouve dans `release/preview`.
 
 Sur un autre Mac sans session GitHub, télécharger le ZIP 0.0.1 depuis le navigateur, le décompresser, puis déplacer CraftStudio.app dans un dossier Applications accessible en écriture. Éviter de remplacer une installation existante. Ouvrir l’application. La signature ad hoc ne vaut pas notarisation Apple. Si macOS bloque le lancement, consigner le message et arrêter le test sans modifier Gatekeeper ni la quarantaine.
 
