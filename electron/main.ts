@@ -1,5 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { existsSync } from 'node:fs'
+import { registerAudio } from './audioIpc.js'
+import { saveSvg } from './saveSvg.js'
 import { join } from 'node:path'
 import { createUpdates, installUpdate, probe, sparklePath } from './updates.js'
 
@@ -12,13 +14,19 @@ function createWindow(updates: ReturnType<typeof createUpdates>) {
     minHeight: 725,
     titleBarStyle: 'hiddenInset',
     webPreferences: {
-      preload: join(app.getAppPath(), 'dist-electron/preload.cjs'),
+      preload: join(import.meta.dirname, 'preload.cjs'),
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
     },
   })
 
+  window.webContents.ipc.handle('save-svg', (event, name, sourcePath, svg) => {
+    if (event.senderFrame !== window.webContents.mainFrame) throw new Error('Cadre invalide.')
+    return saveSvg(window, name, sourcePath, svg)
+  })
+
+  registerAudio(window)
   window.once('ready-to-show', () => window.show())
 
   window.webContents.on('will-navigate', (event) => event.preventDefault())

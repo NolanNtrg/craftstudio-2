@@ -11,7 +11,12 @@ it('sonde à la création de fenêtre et transmet le résultat même après une 
   const windows: BrowserWindow[] = []
   class BrowserWindow extends EventEmitter {
     static getAllWindows = () => windows
-    webContents = { on: vi.fn(), setWindowOpenHandler: vi.fn(), send: vi.fn() }
+    webContents = {
+      ipc: { handle: vi.fn(), on: vi.fn() },
+      on: vi.fn(),
+      setWindowOpenHandler: vi.fn(),
+      send: vi.fn(),
+    }
     loadFile = vi.fn()
     constructor() {
       super()

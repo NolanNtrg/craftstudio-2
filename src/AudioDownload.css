@@ -1,0 +1,74 @@
+.audio {
+  margin-top: 32px;
+  max-width: 760px;
+  font-size: 14px;
+}
+.audio label {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 8px;
+}
+.audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.audio input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font: inherit;
+}
+.audio input:focus {
+  outline: 2px solid #087c68;
+}
+.audio button {
+  background: #087c68;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.audio button.secondary {
+  background: #eee;
+  color: inherit;
+}
+.audio button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.audio article {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid #ddd;
+  border-radius: 14px;
+  background: white;
+}
+.audio strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.audio span {
+  color: #606066;
+  font-variant-numeric: tabular-nums;
+}
+.audio article > div + div {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+}
+.audio progress {
+  width: 100%;
+  margin-top: 12px;
+  accent-color: #087c68;
+}
+.audio [role='alert'] {
+  color: #a12720;
+  margin-top: 16px;
+}

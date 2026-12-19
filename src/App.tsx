@@ -1,3 +1,4 @@
+import AudioDownload from './AudioDownload'
 import { useState } from 'react'
 import UpdateButton from './UpdateButton'
 import ImageImport from './ImageImport'
@@ -118,10 +119,13 @@ function App() {
       <main>
         <h1>{selected.name}</h1>
         <p>{selected.description}</p>
+        <div hidden={selected.id !== 'audio'}>
+          <AudioDownload />
+        </div>
         {selected.id === 'vectorize' ? (
           <ImageImport />
         ) : (
-          <p>Cette fonctionnalité sera bientôt disponible.</p>
+          selected.id !== 'audio' && <p>Cette fonctionnalité sera bientôt disponible.</p>
         )}
       </main>
     </div>

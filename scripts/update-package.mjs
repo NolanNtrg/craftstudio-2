@@ -41,6 +41,7 @@ export async function buildUpdate({ version, key, base, out, test = false, previ
     arch,
     icon: 'assets/icon.icns',
     asar: true,
+    extraResource: test && !previewTag ? [] : ['audio-bin'],
     overwrite: true,
     prune: false,
     electronVersion: JSON.parse(readFileSync('node_modules/electron/package.json', 'utf8')).version,
