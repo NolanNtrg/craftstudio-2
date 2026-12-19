@@ -44,3 +44,13 @@ La distribution publique nécessite une signature Developer ID et une notarisati
 GitHub Actions vérifie chaque pull request et chaque push sur `main` sous Ubuntu avec Node.js 24.
 Après `pnpm install --frozen-lockfile`, le workflow lance `pnpm run format:check`, `pnpm run lint`, `pnpm test` et `pnpm run build`.
 La compilation inclut le processus principal Electron. La création du paquet macOS reste locale.
+
+## Convertir Audio
+
+Dans l’application Mac, collez le lien HTTPS d’une vidéo YouTube accessible sans connexion dont vous êtes autorisé à télécharger la piste. Cliquez sur **Vérifier**, puis sur **Télécharger en MP3…** pour choisir le fichier. Les liens courts et Shorts sont acceptés. Une playlist ou un minutage associé au lien est ignoré. Le transfert continue pendant la navigation entre outils.
+
+Pour le développement Electron sur Mac, lancez `pnpm run audio:tools` avant la première utilisation et après chaque changement de version des outils. La commande `pnpm run mac` le fait automatiquement. La première compilation nécessite une connexion et les outils en ligne de commande Xcode. Le cache se trouve dans `node_modules/.cache`. Le paquet embarque les exécutables dans `Contents/Resources/audio-bin`, hors ASAR. Aucune installation supplémentaire n’est nécessaire sur le Mac de destination.
+
+- [yt-dlp 2026.12.12](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12) (exécutable macOS sous GPLv3+) récupère les métadonnées et une piste Opus ou AAC. [Deno 2.9.9](https://github.com/denoland/deno/releases/tag/v2.9.9) (MIT) fournit le moteur JavaScript.
+- [FFmpeg et FFprobe 9.1](https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz) (LGPL 2.1+) sont compilés sans réseau avec [LAME 4.1](https://downloads.sourceforge.net/project/lame/lame/4.1/lame-4.1.tar.gz) (LGPL) pour encoder le MP3 en qualité variable `-q:a 2`.
+- Pour mettre à jour les outils, modifier les versions et empreintes SHA-256 dans `scripts/audio-tools.mjs` et `scripts/build-audio.sh`, puis refaire le paquet. Avant diffusion, joindre les notices et les sources correspondantes aux exécutables distribués.
