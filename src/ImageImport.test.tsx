@@ -1,3 +1,5 @@
+import App from './App'
+import type { DockImage } from '../electron/dock-api'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -276,3 +278,34 @@ test('seul le dernier lissage validé peut être enregistré', async () => {
   fireEvent.click(screen.getByText('Enregistrer en SVG…'))
   await vi.waitFor(() => expect(saveSvg).toHaveBeenCalledWith(source, '<svg>90</svg>'))
 })
+
+test.each(['vectorize', 'audio', 'erase'])(
+  'ouvre le dépôt du Dock dans Vectoriser depuis %s',
+  async (id) => {
+    localStorage.setItem('lastTool', id)
+    let send: (image: DockImage) => void
+    vi.stubGlobal('craftStudio', {
+      onDockImage(listener: typeof send) {
+        send = listener
+        return () => {}
+      },
+    })
+    try {
+      render(<App />)
+      act(() => send({ name: 'dock.jpg', bytes: new Uint8Array([255, 216, 255]) }))
+      await screen.findByRole('img', { name: 'dock.jpg' })
+      expect(decode).toHaveBeenCalledOnce()
+      expect(screen.getByRole('button', { current: 'page' }).textContent).toBe('Vectoriser')
+      expect(localStorage.getItem('lastTool')).toBe('vectorize')
+      act(() => send('multiple'))
+      expect(screen.getByRole('alert').textContent).toMatch(/une seule image/)
+      act(() => send('unreadable'))
+      expect(screen.getByRole('alert').textContent).toMatch(/Impossible de lire/)
+      act(() => send({ name: 'faux.png', bytes: new Uint8Array([0]) }))
+      await screen.findByText(/Format incompatible/)
+      expect(screen.getByRole('img', { name: 'dock.jpg' })).toBeTruthy()
+    } finally {
+      localStorage.clear()
+    }
+  },
+)
