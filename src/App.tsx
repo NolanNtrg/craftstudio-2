@@ -3,7 +3,6 @@ import { useState } from 'react'
 import UpdateButton from './UpdateButton'
 import ImageImport from './ImageImport'
 import scissors from '../assets/icon.svg'
-import './App.css'
 
 const tools = [
   {
@@ -60,15 +59,20 @@ function App() {
   }
 
   return (
-    <div className="app">
-      <aside id="sidebar" hidden={!sidebarOpen}>
-        <div className="brand">
+    <div className="grid h-screen grid-rows-[50px_1fr] grid-cols-[215px_minmax(0,1fr)] has-[aside[hidden]]:grid-cols-1">
+      <aside
+        className="row-span-full [&:not([hidden])]:flex flex-col [border-right:1px_solid_rgb(0_0_0/6%)] bg-sidebar px-3 select-none"
+        id="sidebar"
+        hidden={!sidebarOpen}
+      >
+        <div className="flex flex-col items-center justify-center gap-2 pt-[54px] pb-8 text-[19px] font-semibold [app-region:drag]">
           <img src={scissors} width="48" height="48" alt="" />
           CraftStudio
         </div>
-        <nav aria-label="Outils">
+        <nav className="grid gap-1" aria-label="Outils">
           {tools.map((tool) => (
             <button
+              className="group flex items-center gap-3 rounded-[9px] px-3.5 py-[11px] text-[14px] font-medium aria-[current=page]:bg-selection aria-[current=page]:font-semibold enabled:hover:bg-hover disabled:text-secondary"
               key={tool.id}
               onClick={() => selectTool(tool)}
               aria-current={tool === selected ? 'page' : undefined}
@@ -76,6 +80,7 @@ function App() {
               aria-label={tool.disabled ? `${tool.name} À venir` : undefined}
             >
               <svg
+                className="text-secondary group-aria-[current=page]:text-mint"
                 aria-hidden="true"
                 width="20"
                 height="20"
@@ -89,14 +94,15 @@ function App() {
                 <path d={tool.path} />
               </svg>
               {tool.name}
-              {tool.disabled && <span> À venir</span>}
+              {tool.disabled && <span className="ml-auto text-[12px]"> À venir</span>}
             </button>
           ))}
         </nav>
         {sidebarOpen && <UpdateButton />}
       </aside>
-      <header>
+      <header className="relative flex items-center justify-center bg-banner text-[14px] font-semibold text-white select-none [app-region:drag]">
         <button
+          className="absolute left-[86px] grid rounded-md p-1.5 hover:bg-white/15 focus-visible:outline-white aria-expanded:left-3 [app-region:no-drag]"
           aria-controls="sidebar"
           aria-expanded={sidebarOpen}
           aria-label={toggleLabel}
@@ -118,9 +124,9 @@ function App() {
         </button>
         CraftStudio
       </header>
-      <main>
-        <h1>{selected.name}</h1>
-        <p>{selected.description}</p>
+      <main className="overflow-auto px-9 py-8">
+        <h1 className="m-0 text-[28px]">{selected.name}</h1>
+        <p className="m-0 mt-1.5 text-[15px] text-secondary">{selected.description}</p>
         <div hidden={selected.id !== 'audio'}>
           <AudioDownload />
         </div>

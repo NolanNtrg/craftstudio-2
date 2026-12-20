@@ -2,7 +2,6 @@ import type { DockImage } from '../electron/dock-api'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import RetouchPreview from './RetouchPreview'
 import VectorPreview from './VectorPreview'
-import './ImageImport.css'
 
 const readError = 'Impossible de lire cette image. Essayez un autre fichier.'
 
@@ -100,7 +99,7 @@ export default function ImageImport({
   return (
     <section
       aria-label="Importer une image"
-      className="image-import"
+      className="mt-7 flex min-h-[max(410px,100vh-260px)] flex-col items-center justify-center gap-6 rounded-[20px] border-2 border-dashed border-panel bg-[#f6f6f8] p-6 text-center text-muted data-[dragging=true]:border-mint data-[dragging=true]:bg-selection has-[#smoothing]:gap-4"
       data-dragging={dragging}
       onDragOver={(event) => {
         event.preventDefault()
@@ -141,8 +140,8 @@ export default function ImageImport({
             <circle cx="21" cy="15" r="3" />
             <path d="M12 30l8-7 5 4 9-10 10 10M4 14v23a5 5 0 0 0 5 5h27" />
           </svg>
-          <h2>Glissez votre image ici</h2>
-          <p>JPG, JPEG et PNG</p>
+          <h2 className="m-0 mt-3.5 text-[20px] font-semibold text-ink">Glissez votre image ici</h2>
+          <p className="m-0 mt-1.5 text-[15px]">JPG, JPEG et PNG</p>
         </div>
       )}
       <input
@@ -157,9 +156,10 @@ export default function ImageImport({
         }}
       />
       {!preview && (
-        <button type="button" onClick={() => picker.current?.click()}>
+        <button className="image-button" type="button" onClick={() => picker.current?.click()}>
           <svg
             aria-hidden="true"
+            className="text-mint"
             width="19"
             height="19"
             viewBox="0 0 24 24"
@@ -173,7 +173,11 @@ export default function ImageImport({
           Rechercher dans Finder
         </button>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p className="m-0 text-[15px] text-[#ae2727]" role="alert">
+          {error}
+        </p>
+      )}
     </section>
   )
 }

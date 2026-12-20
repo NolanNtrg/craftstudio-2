@@ -137,8 +137,13 @@ export default function ImageViewport({ size, children, onScroll, moving, setMov
 
   return (
     <>
-      <div className="view-controls" role="group" aria-label="Zoom et déplacement">
+      <div
+        className="mb-3 flex items-center justify-center gap-2"
+        role="group"
+        aria-label="Zoom et déplacement"
+      >
         <button
+          className="image-button image-tool px-3 py-1.5 text-[14px] disabled:opacity-55"
           type="button"
           aria-label="Zoom arrière"
           disabled={!previous}
@@ -146,10 +151,15 @@ export default function ImageViewport({ size, children, onScroll, moving, setMov
         >
           −
         </button>
-        <span title="Ctrl + molette ou pincement sur le trackpad" aria-live="polite">
+        <span
+          className="min-w-[7ch] text-[14px] tabular-nums"
+          title="Ctrl + molette ou pincement sur le trackpad"
+          aria-live="polite"
+        >
           {Math.round(zoom * 100)} %
         </span>
         <button
+          className="image-button image-tool px-3 py-1.5 text-[14px] disabled:opacity-55"
           type="button"
           aria-label="Zoom avant"
           disabled={!size || !next}
@@ -157,12 +167,18 @@ export default function ImageViewport({ size, children, onScroll, moving, setMov
         >
           +
         </button>
-        <button type="button" disabled={!previous} onClick={() => changeZoom(1)}>
+        <button
+          className="image-button image-tool px-3 py-1.5 text-[14px] disabled:opacity-55"
+          type="button"
+          disabled={!previous}
+          onClick={() => changeZoom(1)}
+        >
           Ajuster
         </button>
         <button
+          className="image-button image-tool px-3 py-1.5 text-[14px] disabled:opacity-55"
           type="button"
-          className="retouch-tool"
+
           disabled={!previous}
           aria-pressed={moving}
           onClick={() => setMoving(!moving)}
@@ -175,7 +191,7 @@ export default function ImageViewport({ size, children, onScroll, moving, setMov
         role="group"
         aria-label="Vue de l’image"
         tabIndex={0}
-        className="image-viewport"
+        className="relative flex h-[max(220px,100vh-470px)] items-start overflow-auto overscroll-contain [container-type:size] [overflow-anchor:none] data-[moving=true]:cursor-grab data-[moving=true]:touch-none data-[moving=true]:active:cursor-grabbing"
         data-moving={moving}
         onScroll={onScroll}
         onPointerDownCapture={startDrag}
@@ -191,7 +207,7 @@ export default function ImageViewport({ size, children, onScroll, moving, setMov
       >
         <div
           ref={surface}
-          className="retouch-surface"
+          className="relative m-auto flex-none overflow-hidden select-none"
           style={
             size && {
               width: `calc(min(${size.width}px, 100cqw, ${(100 * size.width) / size.height}cqh) * ${zoom})`,

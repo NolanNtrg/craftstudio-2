@@ -1,17 +1,62 @@
-:root {
-  --sidebar: #ffffff;
-  --workspace: #fafafa;
-  --banner: #4e4e4e;
-  --text: #1c1c1e;
-  --secondary: #8e8e93;
-  --mint: #5ac8ad;
-  --selection: #edf8f5;
-  --hover: #f2f2f8;
-  font-family: system-ui, sans-serif;
-  color: var(--text);
-  background: var(--workspace);
+/* Conserver les styles natifs de Chromium, notamment les dimensions des contrôles. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source('./');
+
+@theme {
+  --font-sans: system-ui, sans-serif;
+  --animate-spin: spin 1.2s linear infinite;
+  --color-sidebar: #ffffff;
+  --color-workspace: #fafafa;
+  --color-banner: #4e4e4e;
+  --color-ink: #1c1c1e;
+  --color-secondary: #8e8e93;
+  --color-mint: #5ac8ad;
+  --color-selection: #edf8f5;
+  --color-hover: #f2f2f8;
+  --color-action: #087c68;
+  --color-action-dark: #096958;
+  --color-panel: #e5e5ea;
+  --color-muted: #626269;
 }
 
-body {
-  margin: 0;
+@layer base {
+  :root {
+    @apply bg-workspace font-sans text-ink;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .audio-button {
+    @apply cursor-pointer rounded-lg bg-action px-4.5 py-[11px] font-semibold text-white disabled:cursor-default disabled:opacity-55;
+  }
+
+  .image-button {
+    @apply flex items-center gap-[9px] rounded-[10px] bg-[#e5f0ef] px-4.5 py-3 text-[15px] font-semibold text-action-dark hover:bg-[#d3ebe6];
+  }
+
+  .image-primary {
+    @apply flex items-center gap-[9px] rounded-[10px] bg-action px-4.5 py-3 text-[15px] font-semibold text-white enabled:hover:bg-action-dark disabled:bg-[#526e69];
+  }
+
+  .image-tool[aria-pressed='true'] {
+    @apply bg-selection;
+    box-shadow: inset 0 0 0 2px var(--color-action);
+  }
 }
