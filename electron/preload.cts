@@ -25,6 +25,13 @@ contextBridge.exposeInMainWorld('craftStudio', {
       ipcRenderer.off('dock-image', receive)
     }
   },
+  savePng: (source: File, png: Uint8Array, dockPath?: string) =>
+    ipcRenderer.invoke(
+      'save-png',
+      source.name,
+      webUtils.getPathForFile(source) || dockPath || '',
+      png,
+    ),
   saveSvg: (source: File, svg: string) =>
     ipcRenderer.invoke('save-svg', source.name, webUtils.getPathForFile(source), svg),
 })

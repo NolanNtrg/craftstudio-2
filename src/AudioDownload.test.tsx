@@ -63,7 +63,7 @@ test('conserve le transfert, annule et permet une nouvelle tentative', async () 
   const save = 'Télécharger en MP3…'
   await click(save)
   progress({ stage: 'Téléchargement', percent: 42 })
-  await click('Gommer')
+  await click('Retoucher')
   await click('Convertir Audio')
   expect(screen.getByText(/42 %/)).toBeTruthy()
   expect(api.download).toHaveBeenCalledTimes(1)

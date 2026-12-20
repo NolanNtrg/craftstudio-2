@@ -19,7 +19,7 @@ test('ouvre Vectoriser au premier lancement et laisse Imprimer désactivé', asy
   const menu = within(screen.getByRole('navigation', { name: 'Outils' }))
   expect(menu.getAllByRole('button').map((button) => button.textContent)).toEqual([
     'Vectoriser',
-    'Gommer',
+    'Retoucher',
     'Convertir Audio',
     'Imprimer À venir',
   ])
@@ -37,7 +37,7 @@ test('change d’outil au clavier et saute Imprimer', async () => {
   await user.tab()
   await user.tab()
   await user.keyboard('{Enter}')
-  expectSelected('Gommer')
+  expectSelected('Retoucher')
   expect(screen.getByText(/dessin.*gomme/)).toBeTruthy()
   await user.tab()
   await user.keyboard(' ')
@@ -47,7 +47,7 @@ test('change d’outil au clavier et saute Imprimer', async () => {
   expect(document.activeElement).toBe(screen.getByRole('button', { expanded: true }))
 })
 
-test.each(['Gommer', 'Convertir Audio'])('retrouve %s à la relance', async (name) => {
+test.each(['Retoucher', 'Convertir Audio'])('retrouve %s à la relance', async (name) => {
   const user = userEvent.setup()
   const app = render(<App />)
   await user.click(screen.getByRole('button', { name }))
@@ -56,6 +56,13 @@ test.each(['Gommer', 'Convertir Audio'])('retrouve %s à la relance', async (nam
   expectSelected(name)
   await user.click(screen.getByRole('button', { name: 'Vectoriser' }))
   expectSelected('Vectoriser')
+})
+
+test('rouvre Retoucher avec la préférence historique erase', () => {
+  localStorage.setItem('lastTool', 'erase')
+  render(<App />)
+  expectSelected('Retoucher')
+  expect(screen.getByRole('button', { name: 'Rechercher dans Finder' })).toBeTruthy()
 })
 
 test.each(['print', 'inconnu'])('revient à Vectoriser pour la préférence %s', (id) => {
@@ -73,17 +80,17 @@ test('permet de naviguer même sans accès au stockage', async () => {
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(denyAccess)
   render(<App />)
   expectSelected('Vectoriser')
-  await user.click(screen.getByRole('button', { name: 'Gommer' }))
-  expectSelected('Gommer')
+  await user.click(screen.getByRole('button', { name: 'Retoucher' }))
+  expectSelected('Retoucher')
 })
 
 test('conserve l’outil quand on masque puis réaffiche la barre latérale', async () => {
   const user = userEvent.setup()
   render(<App />)
-  await user.click(screen.getByRole('button', { name: 'Gommer' }))
+  await user.click(screen.getByRole('button', { name: 'Retoucher' }))
   await user.click(screen.getByRole('button', { name: /Masquer/, expanded: true }))
   expect(screen.queryByRole('navigation')).toBeNull()
-  expect(screen.getByRole('heading', { name: 'Gommer' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Retoucher' })).toBeTruthy()
   await user.click(screen.getByRole('button', { name: /Afficher/, expanded: false }))
-  expectSelected('Gommer')
+  expectSelected('Retoucher')
 })

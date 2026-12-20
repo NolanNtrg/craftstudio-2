@@ -5,7 +5,7 @@ import type { DockImage } from './dock-api.js'
 async function readImage(path: string): Promise<DockImage> {
   try {
     if (!(await stat(path)).isFile()) return 'unreadable'
-    return { name: basename(path), bytes: await readFile(path) }
+    return { path, name: basename(path), bytes: await readFile(path) }
   } catch {
     return 'unreadable'
   }

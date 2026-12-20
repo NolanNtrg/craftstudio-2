@@ -34,48 +34,66 @@ function drop(...files: File[]) {
   fireEvent.drop(screen.getByRole('region'), { dataTransfer: { files } })
 }
 
-test('ouvre le sélecteur au clavier, conserve le choix après annulation et accepte un remplacement au clic', async () => {
-  const user = userEvent.setup()
-  const { container } = render(<ImageImport />)
-  const input = container.querySelector('input')!
-  const opened = vi.fn()
-  input.addEventListener('click', opened)
-  await user.tab()
-  await user.keyboard('{Enter}')
-  expect(opened).toHaveBeenCalledOnce()
-  await user.upload(input, photo())
-  await screen.findByRole('img', { name: 'photo.jpg' })
-  opened.mockClear()
-  await user.click(screen.getByRole('button', { name: 'Remplacer l’image' }))
-  expect(opened).toHaveBeenCalledOnce()
-  fireEvent(input, new Event('cancel'))
-  expect(screen.getByText('photo.jpg')).toBeTruthy()
-  await user.upload(input, photo('autre.jpeg'))
-  await screen.findByText('autre.jpeg')
-  expect(revoke).toHaveBeenCalledWith('blob:photo.jpg')
-})
+test.each(['vectorize', 'retouch'] as const)(
+  '%s : ouvre le sélecteur au clavier, conserve le choix après annulation et accepte un remplacement au clic',
+  async (mode) => {
+    const user = userEvent.setup()
+    const { container } = render(<ImageImport mode={mode} />)
+    const input = container.querySelector('input')!
+    const opened = vi.fn()
+    input.addEventListener('click', opened)
+    await user.tab()
+    await user.keyboard('{Enter}')
+    expect(opened).toHaveBeenCalledOnce()
+    await user.upload(input, photo())
+    await screen.findByRole('img', { name: 'photo.jpg' })
+    if (mode === 'retouch') {
+      expect(screen.queryByRole('button', { name: 'Vectoriser' })).toBeNull()
+      const image = screen.getByRole('img')
+      Object.defineProperties(image, {
+        naturalWidth: { value: 800 },
+        naturalHeight: { value: 600 },
+      })
+      fireEvent.load(image)
+      await user.click(screen.getByRole('button', { name: 'Zoom avant' }))
+      expect(screen.getByText('150 %')).toBeTruthy()
+    }
+    opened.mockClear()
+    await user.click(screen.getByRole('button', { name: 'Remplacer l’image' }))
+    expect(opened).toHaveBeenCalledOnce()
+    fireEvent(input, new Event('cancel'))
+    expect(screen.getByText('photo.jpg')).toBeTruthy()
+    await user.upload(input, photo('autre.jpeg'))
+    await screen.findByText('autre.jpeg')
+    if (mode === 'retouch') expect(screen.getByText('100 %')).toBeTruthy()
+    expect(revoke).toHaveBeenCalledWith('blob:photo.jpg')
+  },
+)
 
-test('signale le survol, refuse les dépôts invalides en conservant l’aperçu et permet de réessayer', async () => {
-  render(<ImageImport />)
-  const zone = screen.getByRole('region')
-  fireEvent.dragOver(zone, { dataTransfer: {} })
-  expect(zone.dataset.dragging).toBe('true')
-  drop(new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], 'dessin.png'))
-  await screen.findByText('dessin.png')
-  expect(zone.dataset.dragging).toBe('false')
-  drop(photo(), photo())
-  expect(screen.getByRole('alert').textContent).toMatch(/une seule image/)
-  drop(new File(['GIF89a'], 'faux.jpg', { type: 'image/jpeg' }))
-  await screen.findByText(/Format incompatible/)
-  decode.mockRejectedValueOnce(new Error())
-  drop(photo())
-  await screen.findByText(/Impossible de lire/)
-  expect(screen.getByRole('img').getAttribute('src')).toBe('blob:dessin.png')
-  expect(revoke).toHaveBeenCalledWith('blob:photo.jpg')
-  drop(photo())
-  await screen.findByText('photo.jpg')
-  expect(screen.queryByRole('alert')).toBeNull()
-})
+test.each(['vectorize', 'retouch'] as const)(
+  '%s : signale le survol, refuse les dépôts invalides en conservant l’aperçu et permet de réessayer',
+  async (mode) => {
+    render(<ImageImport mode={mode} />)
+    const zone = screen.getByRole('region')
+    fireEvent.dragOver(zone, { dataTransfer: {} })
+    expect(zone.dataset.dragging).toBe('true')
+    drop(new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], 'dessin.png'))
+    await screen.findByText('dessin.png')
+    expect(zone.dataset.dragging).toBe('false')
+    drop(photo(), photo())
+    expect(screen.getByRole('alert').textContent).toMatch(/une seule image/)
+    drop(new File(['GIF89a'], 'faux.jpg', { type: 'image/jpeg' }))
+    await screen.findByText(/Format incompatible/)
+    decode.mockRejectedValueOnce(new Error())
+    drop(photo())
+    await screen.findByText(/Impossible de lire/)
+    expect(screen.getByRole('img').getAttribute('src')).toBe('blob:dessin.png')
+    expect(revoke).toHaveBeenCalledWith('blob:photo.jpg')
+    drop(photo())
+    await screen.findByText('photo.jpg')
+    expect(screen.queryByRole('alert')).toBeNull()
+  },
+)
 
 test('ignore une image dont le décodage se termine après le dernier dépôt', async () => {
   render(<ImageImport />)
@@ -149,7 +167,7 @@ test('vectorise une fois au clavier et compare sans recalcul après annulation o
   drop(photo('nouvelle.jpg'))
   await screen.findByText('nouvelle.jpg')
   expect(screen.queryByText('Résultat')).toBeNull()
-  expect(revoke).toHaveBeenCalledWith('blob:svg')
+  await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith('blob:svg'))
 })
 
 test('permet de réessayer après un échec du calcul ou du décodage SVG', async () => {
@@ -280,7 +298,7 @@ test('seul le dernier lissage validé peut être enregistré', async () => {
 })
 
 test.each(['vectorize', 'audio', 'erase'])(
-  'ouvre le dépôt du Dock dans Vectoriser depuis %s',
+  'ouvre le dépôt du Dock dans l’outil compatible depuis %s',
   async (id) => {
     localStorage.setItem('lastTool', id)
     let send: (image: DockImage) => void
@@ -292,16 +310,20 @@ test.each(['vectorize', 'audio', 'erase'])(
     })
     try {
       render(<App />)
-      act(() => send({ name: 'dock.jpg', bytes: new Uint8Array([255, 216, 255]) }))
+      act(() =>
+        send({ path: '/dock.jpg', name: 'dock.jpg', bytes: new Uint8Array([255, 216, 255]) }),
+      )
       await screen.findByRole('img', { name: 'dock.jpg' })
       expect(decode).toHaveBeenCalledOnce()
-      expect(screen.getByRole('button', { current: 'page' }).textContent).toBe('Vectoriser')
-      expect(localStorage.getItem('lastTool')).toBe('vectorize')
+      expect(screen.getByRole('button', { current: 'page' }).textContent).toBe(
+        id === 'erase' ? 'Retoucher' : 'Vectoriser',
+      )
+      expect(localStorage.getItem('lastTool')).toBe(id === 'erase' ? 'erase' : 'vectorize')
       act(() => send('multiple'))
       expect(screen.getByRole('alert').textContent).toMatch(/une seule image/)
       act(() => send('unreadable'))
       expect(screen.getByRole('alert').textContent).toMatch(/Impossible de lire/)
-      act(() => send({ name: 'faux.png', bytes: new Uint8Array([0]) }))
+      act(() => send({ path: '/faux.png', name: 'faux.png', bytes: new Uint8Array([0]) }))
       await screen.findByText(/Format incompatible/)
       expect(screen.getByRole('img', { name: 'dock.jpg' })).toBeTruthy()
     } finally {
