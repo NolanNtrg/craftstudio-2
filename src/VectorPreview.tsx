@@ -141,7 +141,7 @@ export default function VectorPreview({ source, url, onReplace }: ImagePreviewPr
             aria-label="Comparer les images"
           >
             <button
-              className="rounded-lg px-4 py-[9px] text-[15px] font-semibold text-ink aria-pressed:bg-white aria-pressed:shadow-[0_1px_3px_rgb(0_0_0/14%)]"
+              className="rounded-lg px-4 py-[9px] text-[15px] font-semibold text-ink aria-pressed:bg-surface aria-pressed:shadow-switch"
               type="button"
               aria-pressed={original}
               onClick={() => setOriginal(true)}
@@ -149,7 +149,7 @@ export default function VectorPreview({ source, url, onReplace }: ImagePreviewPr
               Original
             </button>
             <button
-              className="rounded-lg px-4 py-[9px] text-[15px] font-semibold text-ink aria-pressed:bg-white aria-pressed:shadow-[0_1px_3px_rgb(0_0_0/14%)]"
+              className="rounded-lg px-4 py-[9px] text-[15px] font-semibold text-ink aria-pressed:bg-surface aria-pressed:shadow-switch"
               type="button"
               aria-pressed={!original}
               onClick={() => setOriginal(false)}
@@ -186,12 +186,12 @@ export default function VectorPreview({ source, url, onReplace }: ImagePreviewPr
         )}
       </div>
       {saveError && (
-        <p className="m-0 text-[15px] text-[#ae2727]" role="alert">
+        <p className="m-0 text-[15px] text-error" role="alert">
           Impossible d’enregistrer le SVG. Vérifiez le dossier choisi et réessayez.
         </p>
       )}
       {status === 'failed' && (
-        <p className="m-0 text-[15px] text-[#ae2727]" role="alert">
+        <p className="m-0 text-[15px] text-error" role="alert">
           Impossible de vectoriser cette image. Réessayez.
         </p>
       )}

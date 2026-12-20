@@ -84,7 +84,7 @@ export default function AudioDownload() {
         </label>
         <div className="flex items-center justify-between gap-3.5">
           <input
-            className="min-w-0 flex-1 rounded-lg border border-solid border-[#ccc] px-3 py-2.5 [font:inherit] focus:outline-2 focus:outline-action"
+            className="min-w-0 flex-1 rounded-lg border border-solid border-field-border px-3 py-2.5 [font:inherit] focus:outline-2 focus:outline-action"
             id="youtube"
             disabled={busy}
             value={url}
@@ -100,22 +100,22 @@ export default function AudioDownload() {
         </div>
       </form>
       {video && (
-        <article className="mt-6 rounded-[14px] border border-solid border-[#ddd] bg-white p-[22px] [&>div+div]:mt-5 [&>div+div]:pt-4 [&>div+div]:[border-top:1px_solid_#eee]">
+        <article className="mt-6 rounded-[14px] border border-solid border-surface-border bg-surface p-[22px] [&>div+div]:mt-5 [&>div+div]:pt-4 [&>div+div]:border-t [&>div+div]:border-divider [&>div+div]:[border-top-style:solid]">
           <div className="flex items-center justify-between gap-3.5">
             <strong className="text-[17px] wrap-anywhere">{video.title}</strong>
-            <span className="text-[#606066] tabular-nums">{duration(video.duration)}</span>
+            <span className="text-metadata tabular-nums">{duration(video.duration)}</span>
           </div>
           {busy ? (
             <div role="status">
               {progress ? (
                 <>
                   <div className="flex items-center justify-between gap-3.5">
-                    <span className="text-[#606066] tabular-nums">
+                    <span className="text-metadata tabular-nums">
                       {progress.stage} {progress.percent !== undefined && progress.percent + ' %'}
                     </span>
                     {progress.stage !== 'Enregistrement' && (
                       <button
-                        className="audio-button bg-[#eee] text-inherit"
+                        className="audio-button bg-action-neutral text-inherit"
                         onClick={() => api?.cancel()}
                       >
                         Annuler
@@ -137,14 +137,14 @@ export default function AudioDownload() {
             <div className="flex items-center justify-between gap-3.5">
               {result === 'saved' ? (
                 <>
-                  <span className="text-[#606066] tabular-nums">MP3 enregistré</span>
+                  <span className="text-metadata tabular-nums">MP3 enregistré</span>
                   <button className="audio-button" onClick={() => api?.reveal()}>
                     Afficher dans le Finder
                   </button>
                 </>
               ) : (
                 <>
-                  <span className="text-[#606066] tabular-nums">
+                  <span className="text-metadata tabular-nums">
                     {result === 'cancelled' ? 'Téléchargement annulé' : 'Audio MP3'}
                   </span>
                   <button className="audio-button" onClick={download}>
@@ -157,7 +157,7 @@ export default function AudioDownload() {
         </article>
       )}
       {error && (
-        <p className="m-0 mt-4 text-[15px] text-[#a12720]" role="alert">
+        <p className="m-0 mt-4 text-[15px] text-audio-error" role="alert">
           {error}
         </p>
       )}

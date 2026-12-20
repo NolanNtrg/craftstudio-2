@@ -35,7 +35,7 @@ export default function UpdateButton() {
   }
 
   return (
-    <div className="relative mt-auto flex items-center justify-center gap-[5px] py-4 text-[12px] text-[#68686e] tabular-nums">
+    <div className="relative mt-auto flex items-center justify-center gap-[5px] py-4 text-[12px] text-version tabular-nums">
       <span>v{state.installedVersion}</span>
       <button
         className="group relative grid size-7 place-items-center rounded-[7px] hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink"
@@ -74,14 +74,14 @@ export default function UpdateButton() {
         </svg>
         {available && (
           <span
-            className="update-dot absolute top-0.5 right-0.5 size-[7px] rounded-full border-[1.5px] border-solid border-sidebar bg-[#e83238]"
+            className="update-dot absolute top-0.5 right-0.5 size-[7px] rounded-full border-[1.5px] border-solid border-sidebar bg-notification"
             aria-hidden="true"
           />
         )}
       </button>
       {(hovered || focused) && (
         <span
-          className="absolute bottom-[calc(100%-8px)] box-border w-max max-w-full rounded-lg bg-[#303033] px-2.5 py-2 text-center leading-[1.45] text-white shadow-[0_3px_12px_rgb(0_0_0/14%)]"
+          className="absolute bottom-[calc(100%-8px)] box-border w-max max-w-full rounded-lg bg-tooltip px-2.5 py-2 text-center leading-[1.45] text-on-tooltip shadow-tooltip"
           role="tooltip"
         >
           {label}

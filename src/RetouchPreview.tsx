@@ -127,7 +127,7 @@ export default function RetouchPreview({ source, url, onReplace, dockPath }: Ima
             <span
               ref={cursor}
               aria-hidden="true"
-              className="pointer-events-none absolute hidden aspect-square -translate-1/2 rounded-full shadow-[inset_0_0_0_1px_white,0_0_0_1px_black] peer-hover:block"
+              className="pointer-events-none absolute hidden aspect-square -translate-1/2 rounded-full shadow-brush peer-hover:block"
               style={{ width: (diameter / size.width) * 100 + '%' }}
             />
           )}
@@ -142,7 +142,7 @@ export default function RetouchPreview({ source, url, onReplace, dockPath }: Ima
         </button>
         <button
           type="button"
-          className="image-button image-tool [&_svg]:text-black"
+          className="image-button image-tool [&_svg]:text-tool-icon"
           aria-pressed={!moving && tool === 'pen'}
           onClick={() => {
             setMoving(false)
@@ -156,7 +156,7 @@ export default function RetouchPreview({ source, url, onReplace, dockPath }: Ima
         </button>
         <button
           type="button"
-          className="image-button image-tool [&_svg]:text-black"
+          className="image-button image-tool [&_svg]:text-tool-icon"
           aria-pressed={!moving && tool === 'eraser'}
           onClick={() => {
             setMoving(false)
@@ -199,7 +199,7 @@ export default function RetouchPreview({ source, url, onReplace, dockPath }: Ima
         </button>
       </div>
       {saveError && (
-        <p className="m-0 text-[15px] text-[#ae2727]" role="alert">
+        <p className="m-0 text-[15px] text-error" role="alert">
           Impossible d’enregistrer la copie PNG. Choisissez un autre nom ou dossier et réessayez.
         </p>
       )}

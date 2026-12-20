@@ -99,7 +99,7 @@ export default function ImageImport({
   return (
     <section
       aria-label="Importer une image"
-      className="mt-7 flex min-h-[max(410px,100vh-260px)] flex-col items-center justify-center gap-6 rounded-[20px] border-2 border-dashed border-panel bg-[#f6f6f8] p-6 text-center text-muted data-[dragging=true]:border-mint data-[dragging=true]:bg-selection has-[#smoothing]:gap-4"
+      className="mt-7 flex min-h-[max(410px,100vh-260px)] flex-col items-center justify-center gap-6 rounded-[20px] border-2 border-dashed border-panel bg-dropzone p-6 text-center text-muted data-[dragging=true]:border-accent data-[dragging=true]:bg-selection has-[#smoothing]:gap-4"
       data-dragging={dragging}
       onDragOver={(event) => {
         event.preventDefault()
@@ -159,7 +159,7 @@ export default function ImageImport({
         <button className="image-button" type="button" onClick={() => picker.current?.click()}>
           <svg
             aria-hidden="true"
-            className="text-mint"
+            className="text-accent"
             width="19"
             height="19"
             viewBox="0 0 24 24"
@@ -174,7 +174,7 @@ export default function ImageImport({
         </button>
       )}
       {error && (
-        <p className="m-0 text-[15px] text-[#ae2727]" role="alert">
+        <p className="m-0 text-[15px] text-error" role="alert">
           {error}
         </p>
       )}

@@ -61,7 +61,7 @@ function App() {
   return (
     <div className="grid h-screen grid-rows-[50px_1fr] grid-cols-[215px_minmax(0,1fr)] has-[aside[hidden]]:grid-cols-1">
       <aside
-        className="row-span-full [&:not([hidden])]:flex flex-col [border-right:1px_solid_rgb(0_0_0/6%)] bg-sidebar px-3 select-none"
+        className="row-span-full [&:not([hidden])]:flex flex-col border-r border-sidebar-divider [border-right-style:solid] bg-sidebar px-3 select-none"
         id="sidebar"
         hidden={!sidebarOpen}
       >
@@ -80,7 +80,7 @@ function App() {
               aria-label={tool.disabled ? `${tool.name} À venir` : undefined}
             >
               <svg
-                className="text-secondary group-aria-[current=page]:text-mint"
+                className="text-secondary group-aria-[current=page]:text-accent"
                 aria-hidden="true"
                 width="20"
                 height="20"
@@ -100,9 +100,9 @@ function App() {
         </nav>
         {sidebarOpen && <UpdateButton />}
       </aside>
-      <header className="relative flex items-center justify-center bg-banner text-[14px] font-semibold text-white select-none [app-region:drag]">
+      <header className="relative flex items-center justify-center bg-banner text-[14px] font-semibold text-on-banner select-none [app-region:drag]">
         <button
-          className="absolute left-[86px] grid rounded-md p-1.5 hover:bg-white/15 focus-visible:outline-white aria-expanded:left-3 [app-region:no-drag]"
+          className="absolute left-[86px] grid rounded-md p-1.5 hover:bg-banner-hover focus-visible:outline-on-banner aria-expanded:left-3 [app-region:no-drag]"
           aria-controls="sidebar"
           aria-expanded={sidebarOpen}
           aria-label={toggleLabel}
