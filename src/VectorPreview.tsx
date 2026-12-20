@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react'
+import type { ImagePreviewProps } from './ImageImport'
 import { defaultSmoothing, type TraceRequest } from './smoothing'
 import VectorWorker from './vectorize.worker?worker&inline'
 
-type Props = {
-  source: File
-  url: string
-  onReplace: () => void
-}
-
-export default function VectorPreview({ source, url, onReplace }: Props) {
+export default function VectorPreview({ source, url, onReplace }: ImagePreviewProps) {
   const [request, setRequest] = useState<{ smoothing: number; delay: number }>()
   const [result, setResult] = useState<{ url: string; svg: Blob }>()
   const [saving, setSaving] = useState(false)

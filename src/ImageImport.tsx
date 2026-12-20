@@ -1,5 +1,6 @@
 import type { DockImage } from '../electron/dock-api'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import RetouchPreview from './RetouchPreview'
 import VectorPreview from './VectorPreview'
 import './ImageImport.css'
 
@@ -12,10 +13,24 @@ async function isSupported(file: File) {
   return [png, jpeg].some((signature) => signature.every((byte, i) => bytes[i] === byte))
 }
 
-export default function ImageImport({ onDockOpen }: { onDockOpen?: () => void }) {
+export type ImagePreviewProps = {
+  source: File
+  dockPath?: string
+  url: string
+  onReplace: () => void
+}
+
+export default function ImageImport({
+  mode = 'vectorize',
+  onDockOpen,
+}: {
+  mode?: 'vectorize' | 'retouch'
+  onDockOpen?: () => void
+}) {
+  const Preview = mode === 'retouch' ? RetouchPreview : VectorPreview
   const picker = useRef<HTMLInputElement>(null)
   const request = useRef(0)
-  const [preview, setPreview] = useState<{ file: File; url: string }>()
+  const [preview, setPreview] = useState<{ file: File; url: string; dockPath?: string }>()
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
 
@@ -34,12 +49,19 @@ export default function ImageImport({ onDockOpen }: { onDockOpen?: () => void })
 
   const openFromDock = useEffectEvent((image: DockImage) => {
     onDockOpen?.()
-    void importFiles(typeof image === 'string' ? image : [new File([image.bytes], image.name)])
+    if (typeof image === 'string') void importFiles(image)
+    else void importFiles([new File([image.bytes], image.name)], image.path)
   })
 
-  useEffect(() => window.craftStudio?.onDockImage?.(openFromDock), [])
+  const receivesDockImages = !!onDockOpen
+  useEffect(() => {
+    if (receivesDockImages) return window.craftStudio?.onDockImage?.(openFromDock)
+  }, [receivesDockImages])
 
-  async function importFiles(files: FileList | File[] | 'multiple' | 'unreadable') {
+  async function importFiles(
+    files: FileList | File[] | 'multiple' | 'unreadable',
+    dockPath?: string,
+  ) {
     const id = ++request.current
     setError('')
     if (files === 'unreadable') {
@@ -65,7 +87,7 @@ export default function ImageImport({ onDockOpen }: { onDockOpen?: () => void })
       image.src = url
       await image.decode()
       if (id === request.current) {
-        setPreview({ file, url })
+        setPreview({ file, url, dockPath })
         url = undefined
       }
     } catch {
@@ -95,9 +117,10 @@ export default function ImageImport({ onDockOpen }: { onDockOpen?: () => void })
       }}
     >
       {preview ? (
-        <VectorPreview
+        <Preview
           key={preview.url}
           source={preview.file}
+          dockPath={preview.dockPath}
           url={preview.url}
           onReplace={() => picker.current?.click()}
         />

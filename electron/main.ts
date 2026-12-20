@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { existsSync } from 'node:fs'
 import { registerAudio } from './audioIpc.js'
-import { saveSvg } from './saveSvg.js'
+import { savePng, saveSvg } from './saveImage.js'
 import { join } from 'node:path'
 import { createUpdates, installUpdate, probe, sparklePath } from './updates.js'
 import { dockImports } from './dock.js'
@@ -50,6 +50,11 @@ function createWindow(updates: ReturnType<typeof createUpdates>) {
   })
   window.webContents.on('did-start-loading', dock.disconnect)
   window.on('closed', dock.disconnect)
+  window.webContents.ipc.handle('save-png', (event, name, sourcePath, png) => {
+    if (event.senderFrame !== window.webContents.mainFrame) throw new Error('Cadre invalide.')
+    return savePng(window, name, sourcePath, png)
+  })
+
   registerAudio(window)
   window.once('ready-to-show', () => window.show())
 

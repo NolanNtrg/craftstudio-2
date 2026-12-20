@@ -106,16 +106,16 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 14%);
 }
 
-.image-import .vectorize {
+.image-import :is(.vectorize, .save-copy) {
   background: #087c68;
   color: white;
 }
 
-.image-import .vectorize:hover {
+.image-import :is(.vectorize, .save-copy):hover {
   background: #096958;
 }
 
-.image-import .vectorize:disabled {
+.image-import :is(.vectorize, .save-copy):disabled {
   background: #526e69;
 }
 

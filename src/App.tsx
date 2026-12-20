@@ -15,7 +15,8 @@ const tools = [
   },
   {
     id: 'erase',
-    name: 'Gommer',
+    importsImages: true,
+    name: 'Retoucher',
     description: 'Retouchez vos images avec les outils de dessin et la gomme.',
     path: 'M8 20 3 15a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-8 8H8Zm-1-12 10 10M13 20h9',
   },
@@ -125,10 +126,19 @@ function App() {
         </div>
         <div hidden={selected.id !== 'vectorize'}>
           <ImageImport
-            onDockOpen={() => selectTool(selected.importsImages ? selected : tools[0])}
+            onDockOpen={
+              !selected.importsImages || selected.id === 'vectorize'
+                ? () => selectTool(tools[0])
+                : undefined
+            }
           />
         </div>
-        {selected.id === 'erase' && <p>Cette fonctionnalité sera bientôt disponible.</p>}
+        <div hidden={selected.id !== 'erase'}>
+          <ImageImport
+            mode="retouch"
+            onDockOpen={selected.id === 'erase' ? () => selectTool(selected) : undefined}
+          />
+        </div>
       </main>
     </div>
   )
