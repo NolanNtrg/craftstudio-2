@@ -42,7 +42,12 @@ Pour les paquets de distribution, consulter le [guide des mises à jour macOS](d
 ## Intégration continue
 
 GitHub Actions vérifie chaque pull request et chaque push sur `main` sous Ubuntu avec Node.js 24.
-Après `pnpm install --frozen-lockfile`, le workflow lance `pnpm run format:check`, `pnpm run lint`, `pnpm test` et `pnpm run build`.
+Le workflow lance trois tâches en parallèle. Chacune installe les dépendances avec `pnpm install --frozen-lockfile`.
+
+- **Qualité** vérifie le formatage avec `pnpm run format:check`, puis lance `pnpm run lint`.
+- **Tests** exécute `pnpm test`.
+- **Compilation** lance `pnpm run build`.
+
 La compilation inclut le processus principal Electron. La création du paquet macOS reste locale.
 
 ## Convertir Audio

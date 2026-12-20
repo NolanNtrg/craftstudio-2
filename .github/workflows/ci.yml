@@ -14,7 +14,19 @@ concurrency:
 
 jobs:
   checks:
-    name: Qualité, tests et compilation
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Qualité
+            command: |
+              pnpm run format:check
+              pnpm run lint
+          - name: Tests
+            command: pnpm test
+          - name: Compilation
+            command: pnpm run build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,14 +46,5 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
 
-      - name: Vérifier le formatage
-        run: pnpm run format:check
-
-      - name: Analyser le code
-        run: pnpm run lint
-
-      - name: Exécuter les tests
-        run: pnpm test
-
-      - name: Compiler l’application et le processus principal Electron
-        run: pnpm run build
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.command }}
