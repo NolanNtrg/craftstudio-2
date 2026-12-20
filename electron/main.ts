@@ -4,6 +4,24 @@ import { registerAudio } from './audioIpc.js'
 import { saveSvg } from './saveSvg.js'
 import { join } from 'node:path'
 import { createUpdates, installUpdate, probe, sparklePath } from './updates.js'
+import { dockImports } from './dock.js'
+
+const dock = dockImports()
+let openWindow: (() => void) | undefined
+
+app.on('open-file', (event, path) => {
+  event.preventDefault()
+  dock.open(path)
+  if (!openWindow) return
+  const window = BrowserWindow.getAllWindows()[0]
+  if (!window) {
+    openWindow()
+    return
+  }
+  if (window.isMinimized()) window.restore()
+  window.show()
+  window.focus()
+})
 
 function createWindow(updates: ReturnType<typeof createUpdates>) {
   const window = new BrowserWindow({
@@ -26,6 +44,12 @@ function createWindow(updates: ReturnType<typeof createUpdates>) {
     return saveSvg(window, name, sourcePath, svg)
   })
 
+  window.webContents.ipc.on('dock-ready', (event) => {
+    if (event.senderFrame !== window.webContents.mainFrame) return
+    dock.connect((image) => window.webContents.send('dock-image', image))
+  })
+  window.webContents.on('did-start-loading', dock.disconnect)
+  window.on('closed', dock.disconnect)
   registerAudio(window)
   window.once('ready-to-show', () => window.show())
 
@@ -57,10 +81,11 @@ app.whenReady().then(() => {
   ipcMain.on('updates:read', (event) => event.reply('updates:state', updates.read()))
   ipcMain.handle('updates:install', () => updates.install())
   ipcMain.handle('updates:check', () => updates.check())
-  createWindow(updates)
-  app.on('activate', () => {
+  openWindow = () => {
     if (!BrowserWindow.getAllWindows().length) createWindow(updates)
-  })
+  }
+  openWindow()
+  app.on('activate', openWindow)
 })
 
 app.on('window-all-closed', () => {

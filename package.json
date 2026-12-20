@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "dev:web": "vite",
     "build:electron": "tsc --ignoreConfig --module nodenext --target es2023 --types node --skipLibCheck --strict --outDir dist-electron electron/main.ts electron/preload.cts",
-    "mac": "pnpm run audio:tools && pnpm run build && electron-packager . \"CraftStudio\" --platform=darwin --icon=assets/icon.icns --out=release --overwrite --asar --ignore=\"^/(?!dist/|dist$|dist-electron/|dist-electron$|package.json$)\" --no-prune --extra-resource=audio-bin",
+    "mac": "pnpm run audio:tools && pnpm run build && electron-packager . \"CraftStudio\" --platform=darwin --extend-info=assets/documents.plist --icon=assets/icon.icns --out=release --overwrite --asar --ignore=\"^/(?!dist/|dist$|dist-electron/|dist-electron$|package.json$)\" --no-prune --extra-resource=audio-bin",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint:fix": "oxlint --fix",

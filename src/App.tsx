@@ -8,6 +8,7 @@ import './App.css'
 const tools = [
   {
     id: 'vectorize',
+    importsImages: true,
     name: 'Vectoriser',
     description: 'Transformez vos images en tracés vectoriels',
     path: 'M3 3h6v6H3z M15 15h6v6h-6z M9 6h3a6 6 0 0 1 6 6v3 M6 9v9h9',
@@ -122,11 +123,12 @@ function App() {
         <div hidden={selected.id !== 'audio'}>
           <AudioDownload />
         </div>
-        {selected.id === 'vectorize' ? (
-          <ImageImport />
-        ) : (
-          selected.id !== 'audio' && <p>Cette fonctionnalité sera bientôt disponible.</p>
-        )}
+        <div hidden={selected.id !== 'vectorize'}>
+          <ImageImport
+            onDockOpen={() => selectTool(selected.importsImages ? selected : tools[0])}
+          />
+        </div>
+        {selected.id === 'erase' && <p>Cette fonctionnalité sera bientôt disponible.</p>}
       </main>
     </div>
   )

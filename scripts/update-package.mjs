@@ -47,6 +47,11 @@ export async function buildUpdate({ version, key, base, out, test = false, previ
     electronVersion: JSON.parse(readFileSync('node_modules/electron/package.json', 'utf8')).version,
     appBundleId: test ? 'com.craftstudio.testupdates' : 'com.electron.craftstudio',
     extendInfo: {
+      ...JSON.parse(
+        execFileSync('plutil', ['-convert', 'json', '-o', '-', 'assets/documents.plist'], {
+          encoding: 'utf8',
+        }),
+      ),
       SUFeedURL: feed,
       SUPublicEDKey: publicKey,
       SUEnableAutomaticChecks: false,

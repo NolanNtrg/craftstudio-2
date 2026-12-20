@@ -1,3 +1,4 @@
+import type { DockImage } from './dock-api.js'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { UpdateAPI, UpdateState } from './update-api.js'
 
@@ -16,6 +17,14 @@ const updates: UpdateAPI = {
 contextBridge.exposeInMainWorld('updates', updates)
 
 contextBridge.exposeInMainWorld('craftStudio', {
+  onDockImage(listener: (image: DockImage) => void) {
+    const receive = (_event: Electron.IpcRendererEvent, image: DockImage) => listener(image)
+    ipcRenderer.on('dock-image', receive)
+    ipcRenderer.send('dock-ready')
+    return () => {
+      ipcRenderer.off('dock-image', receive)
+    }
+  },
   saveSvg: (source: File, svg: string) =>
     ipcRenderer.invoke('save-svg', source.name, webUtils.getPathForFile(source), svg),
 })

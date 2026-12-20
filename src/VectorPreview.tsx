@@ -2,12 +2,6 @@ import { useEffect, useState } from 'react'
 import { defaultSmoothing, type TraceRequest } from './smoothing'
 import VectorWorker from './vectorize.worker?worker&inline'
 
-declare global {
-  interface Window {
-    craftStudio?: { saveSvg(source: File, svg: string): Promise<void> }
-  }
-}
-
 type Props = {
   source: File
   url: string

@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import type { DockImage } from '../electron/dock-api'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import VectorPreview from './VectorPreview'
 import './ImageImport.css'
+
+const readError = 'Impossible de lire cette image. Essayez un autre fichier.'
 
 async function isSupported(file: File) {
   const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer())
@@ -9,7 +12,7 @@ async function isSupported(file: File) {
   return [png, jpeg].some((signature) => signature.every((byte, i) => bytes[i] === byte))
 }
 
-export default function ImageImport() {
+export default function ImageImport({ onDockOpen }: { onDockOpen?: () => void }) {
   const picker = useRef<HTMLInputElement>(null)
   const request = useRef(0)
   const [preview, setPreview] = useState<{ file: File; url: string }>()
@@ -29,17 +32,28 @@ export default function ImageImport() {
     [preview],
   )
 
-  async function importFiles(files: FileList) {
+  const openFromDock = useEffectEvent((image: DockImage) => {
+    onDockOpen?.()
+    void importFiles(typeof image === 'string' ? image : [new File([image.bytes], image.name)])
+  })
+
+  useEffect(() => window.craftStudio?.onDockImage?.(openFromDock), [])
+
+  async function importFiles(files: FileList | File[] | 'multiple' | 'unreadable') {
     const id = ++request.current
     setError('')
-    if (files.length !== 1) {
+    if (files === 'unreadable') {
+      setError(readError)
+      return
+    }
+    if (files === 'multiple' || files.length !== 1) {
       setError('Déposez une seule image locale à la fois.')
       return
     }
 
-    const file = files[0]
     let url: string | undefined
     try {
+      const file = files[0]
       if (!(await isSupported(file))) {
         if (id === request.current)
           setError('Format incompatible. Choisissez une image JPG, JPEG ou PNG.')
@@ -55,8 +69,7 @@ export default function ImageImport() {
         url = undefined
       }
     } catch {
-      if (id === request.current)
-        setError('Impossible de lire cette image. Essayez un autre fichier.')
+      if (id === request.current) setError(readError)
     } finally {
       if (url) URL.revokeObjectURL(url)
     }
