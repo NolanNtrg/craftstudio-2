@@ -1,2 +1,2 @@
-minimumReleaseAgeExclude:
-  - electron@45.8.1
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
