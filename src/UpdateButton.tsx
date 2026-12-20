@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { UpdateState } from '../electron/update-api'
 import { version } from '../package.json'
-import './UpdateButton.css'
 
 const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 const messages = {
@@ -36,9 +35,10 @@ export default function UpdateButton() {
   }
 
   return (
-    <div className="update-footer">
+    <div className="relative mt-auto flex items-center justify-center gap-[5px] py-4 text-[12px] text-version tabular-nums">
       <span>v{state.installedVersion}</span>
       <button
+        className="group relative grid size-7 place-items-center rounded-[7px] hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink"
         type="button"
         aria-label={[label, status === 'failed' ? messages.failed : '', action]
           .filter(Boolean)
@@ -59,6 +59,7 @@ export default function UpdateButton() {
         }}
       >
         <svg
+          className="motion-safe:group-aria-busy:animate-spin"
           aria-hidden="true"
           width="17"
           height="17"
@@ -71,13 +72,23 @@ export default function UpdateButton() {
         >
           <path d="M20 10a8 8 0 0 0-13.7-3.7L4 9m0-5v5h5M4 14a8 8 0 0 0 13.7 3.7L20 15m0 5v-5h-5" />
         </svg>
-        {available && <span className="update-dot" aria-hidden="true" />}
+        {available && (
+          <span
+            className="update-dot absolute top-0.5 right-0.5 size-[7px] rounded-full border-[1.5px] border-solid border-sidebar bg-notification"
+            aria-hidden="true"
+          />
+        )}
       </button>
       {(hovered || focused) && (
-        <span role="tooltip">
+        <span
+          className="absolute bottom-[calc(100%-8px)] box-border w-max max-w-full rounded-lg bg-tooltip px-2.5 py-2 text-center leading-[1.45] text-on-tooltip shadow-tooltip"
+          role="tooltip"
+        >
           {label}
-          {status === 'failed' && <strong>{messages.failed}</strong>}
-          {action && <strong>{action}</strong>}
+          {status === 'failed' && (
+            <strong className="mt-1 block font-semibold">{messages.failed}</strong>
+          )}
+          {action && <strong className="mt-1 block font-semibold">{action}</strong>}
         </span>
       )}
     </div>

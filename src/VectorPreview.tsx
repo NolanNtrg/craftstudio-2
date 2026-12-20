@@ -93,21 +93,25 @@ export default function VectorPreview({ source, url, onReplace }: ImagePreviewPr
 
   return (
     <>
-      <figure>
+      <figure className="m-0 w-full">
         <img
+          className="h-[max(240px,100vh-430px)] w-full object-contain"
           src={showingResult ? result.url : url}
           alt={showingResult ? 'Résultat vectorisé de ' + source.name : source.name}
           draggable={false}
         />
-        <figcaption title={source.name} aria-live="polite">
+        <figcaption className="mt-3 truncate" title={source.name} aria-live="polite">
           {running && result ? 'Vectorisation en cours…' : source.name}
         </figcaption>
       </figure>
       {result && (
-        <div className="smoothing">
-          <label htmlFor="smoothing">Lissage</label>
+        <div className="flex w-full max-w-[520px] items-center gap-2.5 text-[13px]">
+          <label className="mr-1.5 font-semibold text-ink" htmlFor="smoothing">
+            Lissage
+          </label>
           <span>Pixellisé</span>
           <input
+            className="flex-1 accent-action"
             id="smoothing"
             type="range"
             min="0"
@@ -118,6 +122,7 @@ export default function VectorPreview({ source, url, onReplace }: ImagePreviewPr
           <span>Lisse</span>
           <button
             type="button"
+            className="image-button px-2.5 py-1.5 text-[13px] disabled:bg-transparent disabled:text-muted"
             disabled={smoothing === defaultSmoothing}
             onClick={() => trace(defaultSmoothing)}
           >
@@ -125,29 +130,48 @@ export default function VectorPreview({ source, url, onReplace }: ImagePreviewPr
           </button>
         </div>
       )}
-      <div className="preview-actions">
-        <button type="button" onClick={onReplace}>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <button className="image-button" type="button" onClick={onReplace}>
           Remplacer l’image
         </button>
         {result && (
-          <div className="preview-switch" role="group" aria-label="Comparer les images">
-            <button type="button" aria-pressed={original} onClick={() => setOriginal(true)}>
+          <div
+            className="flex items-center gap-0.5 rounded-[11px] bg-panel p-[3px]"
+            role="group"
+            aria-label="Comparer les images"
+          >
+            <button
+              className="rounded-lg px-4 py-[9px] text-[15px] font-semibold text-ink aria-pressed:bg-surface aria-pressed:shadow-switch"
+              type="button"
+              aria-pressed={original}
+              onClick={() => setOriginal(true)}
+            >
               Original
             </button>
-            <button type="button" aria-pressed={!original} onClick={() => setOriginal(false)}>
+            <button
+              className="rounded-lg px-4 py-[9px] text-[15px] font-semibold text-ink aria-pressed:bg-surface aria-pressed:shadow-switch"
+              type="button"
+              aria-pressed={!original}
+              onClick={() => setOriginal(false)}
+            >
               Résultat
             </button>
           </div>
         )}
         {result && status !== 'failed' && (
-          <button type="button" className="vectorize" disabled={running || saving} onClick={save}>
+          <button
+            type="button"
+            className="image-primary"
+            disabled={running || saving}
+            onClick={save}
+          >
             Enregistrer en SVG…
           </button>
         )}
         {(!result || status === 'failed') && (
           <button
             type="button"
-            className="vectorize"
+            className="image-primary"
             disabled={running}
             onClick={() => trace(smoothing)}
           >
@@ -162,11 +186,15 @@ export default function VectorPreview({ source, url, onReplace }: ImagePreviewPr
         )}
       </div>
       {saveError && (
-        <p role="alert">
+        <p className="m-0 text-[15px] text-error" role="alert">
           Impossible d’enregistrer le SVG. Vérifiez le dossier choisi et réessayez.
         </p>
       )}
-      {status === 'failed' && <p role="alert">Impossible de vectoriser cette image. Réessayez.</p>}
+      {status === 'failed' && (
+        <p className="m-0 text-[15px] text-error" role="alert">
+          Impossible de vectoriser cette image. Réessayez.
+        </p>
+      )}
     </>
   )
 }

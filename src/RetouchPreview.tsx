@@ -1,7 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react'
 import type { ImagePreviewProps } from './ImageImport'
 import ImageViewport from './ImageViewport'
-import './RetouchPreview.css'
 
 type Point = { x: number; y: number }
 type Tool = 'pen' | 'eraser'
@@ -94,9 +93,10 @@ export default function RetouchPreview({ source, url, onReplace, dockPath }: Ima
 
   return (
     <>
-      <figure>
+      <figure className="m-0 w-full">
         <ImageViewport moving={moving} setMoving={setMoving} size={size} onScroll={positionCursor}>
           <img
+            className="block h-auto w-full"
             ref={image}
             src={url}
             alt={source.name}
@@ -107,6 +107,7 @@ export default function RetouchPreview({ source, url, onReplace, dockPath }: Ima
           />
           {size && (
             <canvas
+              className="peer absolute inset-0 size-full touch-none data-[active=true]:cursor-crosshair"
               ref={drawing}
               width={size.width}
               height={size.height}
@@ -126,22 +127,22 @@ export default function RetouchPreview({ source, url, onReplace, dockPath }: Ima
             <span
               ref={cursor}
               aria-hidden="true"
-              className="brush-outline"
+              className="pointer-events-none absolute hidden aspect-square -translate-1/2 rounded-full shadow-brush peer-hover:block"
               style={{ width: (diameter / size.width) * 100 + '%' }}
             />
           )}
         </ImageViewport>
-        <figcaption title={source.name} aria-live="polite">
+        <figcaption className="mt-3 truncate" title={source.name} aria-live="polite">
           {source.name}
         </figcaption>
       </figure>
-      <div className="preview-actions">
-        <button type="button" onClick={onReplace}>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <button className="image-button" type="button" onClick={onReplace}>
           Remplacer l’image
         </button>
         <button
           type="button"
-          className="retouch-tool"
+          className="image-button image-tool [&_svg]:text-tool-icon"
           aria-pressed={!moving && tool === 'pen'}
           onClick={() => {
             setMoving(false)
@@ -155,7 +156,7 @@ export default function RetouchPreview({ source, url, onReplace, dockPath }: Ima
         </button>
         <button
           type="button"
-          className="retouch-tool"
+          className="image-button image-tool [&_svg]:text-tool-icon"
           aria-pressed={!moving && tool === 'eraser'}
           onClick={() => {
             setMoving(false)
@@ -177,7 +178,7 @@ export default function RetouchPreview({ source, url, onReplace, dockPath }: Ima
           Gomme
         </button>
         {tool && (
-          <label className="brush-size">
+          <label className="flex items-center gap-2 text-[14px] accent-action">
             Diamètre
             <input
               type="range"
@@ -190,15 +191,15 @@ export default function RetouchPreview({ source, url, onReplace, dockPath }: Ima
                 setDiameters({ ...diameters, [tool]: event.currentTarget.valueAsNumber })
               }
             />
-            <span>{diameter} px</span>
+            <span className="w-[6ch] tabular-nums">{diameter} px</span>
           </label>
         )}
-        <button type="button" className="save-copy" disabled={!size || saving} onClick={save}>
+        <button type="button" className="image-primary" disabled={!size || saving} onClick={save}>
           Enregistrer une copie PNG
         </button>
       </div>
       {saveError && (
-        <p role="alert">
+        <p className="m-0 text-[15px] text-error" role="alert">
           Impossible d’enregistrer la copie PNG. Choisissez un autre nom ou dossier et réessayez.
         </p>
       )}
